@@ -34,7 +34,7 @@ export default defineContentScript({
     }
     const receive = (message: { type?: string }, _sender: unknown, reply: (result: unknown) => void) => {
       if (message.type === 'my-portal:comments-capture') {
-        try { reply({ url: selectionAnchor() }); } catch (error) { reply({ error: error instanceof Error ? error.message : 'Select some page text first.' }); }
+        try { reply({ url: selectionAnchor(), title: document.title.slice(0, 2000) }); } catch (error) { reply({ error: error instanceof Error ? error.message : 'Select some page text first.' }); }
       } else if (message.type === 'my-portal:comments-status') { reply({ missing, error: renderError, count: records.length });
       } else if (message.type === 'my-portal:comments-refresh') { void load(); reply({ ok: true }); }
     };

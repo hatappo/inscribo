@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
 const output = path.resolve('extension/.output/chrome-mv3');
 const fixtureUrl = 'https://script.google.com/comments-fixture';
-async function setup(t, locale = 'en-US') {
+async function setup(t, locale = 'en-US', configured = true) {
   const profile = mkdtempSync(path.join(tmpdir(), 'portal-comments-'));
-  const context = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless: true, viewport: { width: 800, height: 800 }, locale, args: ['--disable-extensions-except=' + output, '--load-extension=' + output] });
+  // Grant bookmarks in an isolated fixture build; production keeps the permission optional.
+  const fixtureOutput = path.join(profile, 'extension'); cpSync(output, fixtureOutput, {recursive:true});
+  const manifestPath = path.join(fixtureOutput, 'manifest.json'), manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  manifest.permissions.push('bookmarks'); manifest.optional_permissions = manifest.optional_permissions.filter(value=>value!=='bookmarks');
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  const context = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless: true, viewport: { width: 800, height: 800 }, locale, args: ['--disable-extensions-except=' + fixtureOutput, '--load-extension=' + fixtureOutput] });
   t.after(async () => { await context.close(); rmSync(profile, { recursive: true, force: true }); });
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
   const id = new URL(worker.url()).host;
@@ -16,6 +21,7 @@ async function setup(t, locale = 'en-US') {
   await context.route('https://script.google.com/**', route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><title>Comment fixture</title><style>body{font:18px/1.8 Georgia,serif;margin:80px;max-width:600px}p{margin:32px 0} .hide{display:none}</style></head><body><h1>A little room for ideas</h1><p>Make space for <strong id="quote">a thoughtful comment</strong> alongside your reading.</p><p id="multiline">A short <em>quotation</em><br>across lines.</p><p id="second">日本語の文章にもコメントを残せます。</p><p class="hide">Hidden text should not be included.</p><textarea>Private editing text</textarea><div style="height:1000px"></div></body></html>` }));
   const page = await context.newPage(); await page.goto(fixtureUrl);
   const panel = await context.newPage(); await panel.goto('chrome-extension://' + id + '/sidepanel.html');
+  if (configured) assert.equal((await panel.evaluate(()=>chrome.runtime.sendMessage({type:'my-portal:comments',operation:'setup-storage'}))).ok,true);
   page.setDefaultTimeout(7000); panel.setDefaultTimeout(7000);
   // Exercise the production packaged content script on an already permitted host.
   // Native context-menu clicks / activeTab grants remain a manual Chrome smoke check.
@@ -26,12 +32,19 @@ async function setup(t, locale = 'en-US') {
     await page.locator(selector).evaluate(element => { const range = document.createRange(); range.selectNodeContents(element); const selection = getSelection(); selection.removeAllRanges(); selection.addRange(range); });
     const result = await worker.evaluate(async tabId => chrome.tabs.sendMessage(tabId, { type: 'my-portal:comments-capture' }), tabId);
     assert.ok(result.url, JSON.stringify(result));
-    await panel.evaluate(({url,tabId}) => chrome.storage.session.set({ commentDraft: { url, tabId, requestId: crypto.randomUUID() } }), { url: result.url, tabId });
+    await panel.evaluate(({url,title,tabId}) => chrome.storage.session.set({ commentDraft: { url, title, tabId, requestId: crypto.randomUUID() } }), { url: result.url, title: result.title, tabId });
     return result.url;
   }
   return { context, worker, page, panel, tabId, inject, capture };
 }
 
+async function storedBookmarks(panel) {
+  return panel.evaluate(async()=>{
+    const id=(await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId;
+    const flatten=node=>[node,...(node.children??[]).flatMap(flatten)];
+    return flatten((await chrome.bookmarks.getSubTree(id))[0]).filter(node=>node.url);
+  });
+}
 async function selectMode(panel, mode) {
   await panel.locator('#comment-mode-' + mode).click();
   await panel.waitForFunction(mode => {
@@ -66,14 +79,15 @@ test('Selected text can be saved, hovered, pinned, edited and deleted without pa
   await panel.getByRole('button', { name: 'Save comment', exact: true }).click();
   await panel.getByRole('status').filter({ hasText: 'Saved' }).waitFor();
   const saved = await panel.evaluate(() => chrome.storage.local.get(null));
-  const [key, record] = Object.entries(saved).find(([key]) => key.startsWith('page-comment:'));
-  assert.equal(key, 'page-comment:' + url);
-  assert.deepEqual(Object.keys(record).sort(), ['comment','updatedAt','url']);
+  assert.equal(Object.keys(saved).some(key=>key.startsWith('page-comment:')),false);
+  const nodes = await storedBookmarks(panel);
+  assert.equal(nodes.length,1); assert.equal(nodes[0].url,url);
+  assert.equal(nodes[0].title,'A useful note.  <img src=x onerror=alert(1)>');
   assert.equal(saved.commentDisplayMode, 'expanded');
   panel.once('dialog', dialog => dialog.accept());
   await panel.getByRole('button', { name: 'Delete', exact: true }).click();
   await marker.waitFor({ state: 'detached' });
-  assert.equal((await panel.evaluate(key => chrome.storage.local.get(key), key))[key], undefined);
+  assert.equal((await storedBookmarks(panel)).length,0);
   assert.deepEqual(errors, []);
 });
 
@@ -93,7 +107,7 @@ test('Comments return automatically after reload; stale selections never attach 
   assert.equal(await page.locator('div[data-my-portal-comments]').count(), 1, 'Repeated activation leaves one overlay');
   await page.locator('#quote').evaluate(element => element.textContent = 'a different paragraph');
   await page.locator('[data-my-portal-comments] .marker').waitFor({ state: 'detached' });
-  assert.ok((await panel.evaluate(() => chrome.storage.local.get(null)))['page-comment:' + url]);
+  assert.ok((await storedBookmarks(panel)).some(node=>node.url===url));
   await panel.getByRole('status').filter({hasText:'The text could not be located'}).waitFor();
 });
 
@@ -106,12 +120,12 @@ test('Japanese editor handles unsaved selections and rejects stale updates', { t
   assert.equal(await panel.getByLabel('コメント', { exact: true }).inputValue(), '下書きを保持します');
   await panel.getByRole('button', { name: 'コメントを保存', exact: true }).click();
   await panel.getByRole('status').filter({ hasText: '保存しました' }).waitFor();
-  const record = await panel.evaluate(async url => (await chrome.storage.local.get('page-comment:' + url))['page-comment:' + url], first);
-  await panel.evaluate(record => chrome.storage.local.set({ ['page-comment:' + record.url]: { ...record, comment: 'Another editor', updatedAt: '2099-01-01T00:00:00.000Z' } }), record);
+  const record = (await storedBookmarks(panel)).find(node=>node.url===first);
+  await panel.evaluate(record => chrome.bookmarks.update(record.id,{title:'Another editor'}), record);
   await panel.getByLabel('コメント', { exact: true }).fill('Do not overwrite');
   await panel.getByRole('button', { name: 'コメントを保存', exact: true }).click();
   await panel.getByRole('alert').filter({ hasText: '別の画面で' }).waitFor();
-  assert.equal((await panel.evaluate(async url => (await chrome.storage.local.get('page-comment:' + url))['page-comment:' + url], first)).comment, 'Another editor');
+  assert.equal((await storedBookmarks(panel)).find(node=>node.url===first).title,'Another editor');
   panel.once('dialog', dialog => dialog.accept());
   await panel.locator('.comment-row').first().click();
   assert.equal(await panel.getByLabel('コメント', {exact:true}).inputValue(), 'Another editor');
@@ -123,7 +137,7 @@ test('Website scripts cannot access extension storage or cause saves through pos
   const result = await worker.evaluate(async tabId => chrome.scripting.executeScript({ target: { tabId }, func: async () => { try { await chrome.storage.local.get(null); return 'accessible'; } catch { return 'denied'; } } }), tabId);
   assert.equal(result[0].result, 'denied');
   await page.evaluate(() => window.postMessage({ type: 'my-portal:comments', operation: 'save', record: { comment: 'malicious' } }, '*'));
-  assert.equal(Object.keys(await panel.evaluate(() => chrome.storage.local.get(null))).filter(key => key.startsWith('page-comment:')).length, 0);
+  assert.equal((await storedBookmarks(panel)).length,0);
 });
 
 test('Multiline selections retain word boundaries and page-scoped reads exclude other pages', { timeout: 30000 }, async t => {
@@ -133,10 +147,11 @@ test('Multiline selections retain word boundaries and page-scoped reads exclude 
   await panel.getByLabel('Comment', {exact:true}).fill('One note');
   await panel.getByRole('button', {name:'Save comment',exact:true}).click();
   await page.getByRole('button', {name:'Show comment',exact:true}).waitFor();
-  await panel.evaluate(() => chrome.storage.local.set({'page-comment:https://example.test/#:~:text=secret': {url:'https://example.test/#:~:text=secret',comment:'Another page',updatedAt:new Date().toISOString()}}));
+  await panel.evaluate(async()=>chrome.bookmarks.create({parentId:(await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId,url:'https://example.test/#:~:text=secret',title:'Another page'}));
   const result = await worker.evaluate(async tabId => chrome.scripting.executeScript({target:{tabId},func:async()=>chrome.runtime.sendMessage({type:'my-portal:comments',operation:'list'})}), tabId);
   assert.equal(result[0].result.records.length, 1);
   assert.equal(result[0].result.records[0].url, url);
+  assert.equal(result[0].result.storage,undefined); assert.equal(result[0].result.legacyRecords,undefined);
 });
 
 test('Opening comments from the menu dismisses the tooltip and moves focus into the screen', { timeout: 30000 }, async t => {
@@ -164,7 +179,7 @@ test('One global body preference applies to existing and new notes without chang
   await panel.getByRole('button',{name:'Save comment',exact:true}).click();
   await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
   assert.equal(await panel.getByText('Always show the comment',{exact:true}).count(),0);
-  const savedRecords = () => panel.evaluate(async()=>Object.fromEntries(Object.entries(await chrome.storage.local.get(null)).filter(([key])=>key.startsWith('page-comment:'))));
+  const savedRecords = () => storedBookmarks(panel);
   const before = await savedRecords();
   await panel.getByLabel('Comment',{exact:true}).fill('Unsaved second note');
   await selectMode(panel,'expanded');
@@ -279,4 +294,173 @@ test('Comment text remains readable in both light and dark appearances', {timeou
     assert.ok(sample.fontSize>=14,`${sample.scheme}: body text is too small`);
     assert.ok(sample.lineHeight>=sample.fontSize*1.6);
   }
+});
+
+test('Migration automatically adopts a single existing folder and preserves unrelated bookmarks', {timeout:40000}, async t=>{
+  const {panel,page,worker,capture}=await setup(t,'ja-JP',false);
+  const existing=await worker.evaluate(async()=>{
+    const folder=await chrome.bookmarks.create({parentId:'2',title:'inscribo'});
+    await chrome.bookmarks.create({parentId:folder.id,title:'An ordinary bookmark',url:'https://example.test/'});
+    return folder;
+  });
+  const url=await capture();
+  await panel.evaluate(url=>chrome.storage.local.set({['page-comment:'+url]:{url,comment:'以前のメモ\n次の行',updatedAt:'2026-11-28T00:00:00.000Z'}}),url);
+  await panel.getByRole('button',{name:'以前のコメントを移行',exact:true}).click();
+  assert.equal(await panel.locator('#comment-folder').count(),0);
+  await panel.setViewportSize({width:360,height:850});
+  await panel.getByText('コメント本文はブックマーク名になります。改行は半角スペース2つで保存します。').waitFor();
+  await panel.waitForFunction(async()=>!Object.keys(await chrome.storage.local.get(null)).some(key=>key.startsWith('page-comment:')));
+  const saved=await storedBookmarks(panel);assert.equal(saved.length,2);assert.equal(saved.find(node=>node.url===url).title,'以前のメモ  次の行');
+  assert.equal((await panel.evaluate(()=>chrome.storage.local.get('commentBookmarkFolderId'))).commentBookmarkFolderId,existing.id);
+  await page.getByRole('button',{name:'コメントを表示',exact:true}).waitFor();
+  await panel.locator('.comment-row').first().click();
+  assert.equal(await panel.getByLabel('コメント',{exact:true}).inputValue(),'以前のメモ\n次の行');
+  await panel.screenshot({path:'/tmp/inscribo-ready-ja.png'});
+});
+
+test('Denied bookmark setup preserves drafts and local data without creating bookmarks', {timeout:30000}, async t=>{
+  const {panel,capture}=await setup(t,'en-US',false);
+  await capture();await panel.getByLabel('Comment',{exact:true}).fill('Unsaved but retained');
+  await panel.evaluate(()=>{chrome.permissions.request=async()=>false;});
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();
+  await panel.getByRole('alert').filter({hasText:'Bookmark access was not granted.'}).waitFor();
+  assert.equal(await panel.getByLabel('Comment',{exact:true}).inputValue(),'Unsaved but retained');
+  assert.equal(await panel.getByRole('button',{name:'Save comment',exact:true}).isDisabled(),false);
+  assert.equal((await panel.evaluate(()=>chrome.storage.local.get('commentBookmarkFolderId'))).commentBookmarkFolderId,undefined);
+  assert.equal((await panel.evaluate(()=>chrome.bookmarks.search({title:'inscribo'}))).length,0);
+});
+
+test('Native bookmark changes update annotations; moving notes out and deleting folders clear them safely', {timeout:40000}, async t=>{
+  const {panel,page,capture}=await setup(t);await capture();
+  await panel.getByLabel('Comment',{exact:true}).fill('Original');await panel.getByRole('button',{name:'Save comment',exact:true}).click();
+  await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  await selectMode(panel,'expanded');
+  const body=page.locator('[data-my-portal-comments] .body');await body.waitFor();
+  const record=(await storedBookmarks(panel))[0];
+  await panel.evaluate(async id=>{await chrome.bookmarks.update(id,{title:'Edited in Chrome  Next line'});},record.id);
+  await page.waitForFunction(()=>document.querySelector('div[data-my-portal-comments]')?.shadowRoot.querySelector('.body')?.textContent==='Edited in Chrome\nNext line');
+  await panel.locator('.comment-preview').filter({hasText:'Edited in Chrome'}).waitFor();
+  assert.equal(await panel.getByLabel('Comment',{exact:true}).inputValue(),'Original','The editor keeps its original revision and does not silently overwrite a draft');
+  const folderId=await panel.evaluate(async()=>{const id=(await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId;await chrome.bookmarks.update(id,{title:'Renamed notes'});await chrome.bookmarks.move(id,{parentId:'1'});return id;});
+  await panel.getByText('Renamed notes',{exact:true}).waitFor();
+  await panel.evaluate(id=>chrome.bookmarks.move(id,{parentId:'2'}),record.id);
+  await page.getByRole('button',{name:'Show comment',exact:true}).waitFor({state:'detached'});
+  await panel.getByText('No comments yet.',{exact:true}).waitFor();
+  await panel.evaluate(id=>chrome.bookmarks.remove(id),folderId);
+  await panel.getByText('The comment folder is missing. Choose a folder again.',{exact:true}).waitFor();
+  assert.equal((await panel.evaluate(()=>chrome.bookmarks.search({title:'inscribo'}))).length,0,'No implicit replacement folder');
+  assert.equal((await panel.evaluate(id=>chrome.bookmarks.get(id),record.id))[0].title,'Edited in Chrome  Next line');
+});
+
+test('Untrusted page contexts cannot select folders or migrate notes', {timeout:30000}, async t=>{
+  const {worker,tabId}=await setup(t);
+  for(const operation of ['setup-storage','migrate','save','delete']) {
+    const result=await worker.evaluate(({tabId,operation})=>chrome.scripting.executeScript({target:{tabId},func:operation=>chrome.runtime.sendMessage({type:'my-portal:comments',operation}),args:[operation]}),{tabId,operation});
+    assert.equal(result[0].result.ok,false);assert.equal(result[0].result.error,'Comment access denied.');
+  }
+});
+
+test('First-time setup preserves the draft and stores multiline text in real Chrome bookmark titles', {timeout:30000}, async t=>{
+  const {panel,capture}=await setup(t,'en-US',false);const url=await capture();
+  await panel.getByLabel('Comment',{exact:true}).fill('My first note\n日本語のメモ');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();
+  await panel.getByText('Comments are bookmark titles. Line breaks use two spaces.',{exact:true}).waitFor();
+  assert.equal(await panel.getByLabel('Comment',{exact:true}).inputValue(),'My first note\n日本語のメモ');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  const node=(await storedBookmarks(panel))[0];assert.equal(node.url,url);assert.equal(node.title,'My first note  日本語のメモ');
+  await panel.reload();await panel.getByLabel('Comment',{exact:true}).waitFor();
+  await panel.waitForFunction(()=>document.querySelector('#comment-body')?.value==='My first note\n日本語のメモ');
+  await panel.getByLabel('Comment',{exact:true}).fill('x'.repeat(9998)+'\nZ');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  assert.equal((await storedBookmarks(panel))[0].title,'x'.repeat(9998)+'  Z');
+});
+
+test('A conflicting existing bookmark retains old comments and offers export rather than overwriting', {timeout:30000}, async t=>{
+  const {panel,capture}=await setup(t,'en-US',false);const url=await capture();
+  const existing=await panel.evaluate(async url=>{
+    await chrome.storage.local.set({['page-comment:'+url]:{url,comment:'Original local note',updatedAt:'2026-11-28T00:00:00.000Z'}});
+    const folder=await chrome.bookmarks.create({parentId:'2',title:'inscribo'});
+    return chrome.bookmarks.create({parentId:folder.id,url,title:'Existing bookmark note'});
+  },url);
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();
+  await panel.getByRole('alert').filter({hasText:'An existing bookmark conflicts'}).waitFor();
+  assert.equal((await panel.evaluate(id=>chrome.bookmarks.get(id),existing.id))[0].title,'Existing bookmark note');
+  assert.equal((await panel.evaluate(url=>chrome.storage.local.get('page-comment:'+url),url))['page-comment:'+url].comment,'Original local note');
+  await panel.getByRole('button',{name:'Export previous comments',exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Retry migration',exact:true}).click();
+  await panel.getByRole('alert').filter({hasText:'An existing bookmark conflicts'}).waitFor();
+  assert.equal((await storedBookmarks(panel)).length,1);
+});
+
+test('New notes select the page title and newline without marking the untouched draft dirty', {timeout:30000}, async t=>{
+  const {panel,page,capture}=await setup(t,'en-US',false);
+  let dialogs=0;panel.on('dialog',async dialog=>{dialogs++;await dialog.dismiss();});
+  await capture();const input=panel.getByLabel('Comment',{exact:true});
+  await panel.waitForFunction(()=>{const el=document.querySelector('#comment-body');return el?.value==='Comment fixture\n' && el===document.activeElement && el.selectionStart===0 && el.selectionEnd===el.value.length;});
+  await panel.setViewportSize({width:360,height:850});await panel.screenshot();await panel.screenshot({path:'/tmp/inscribo-first-save.png'});
+  await panel.getByRole('button',{name:'Close comments',exact:true}).click();await panel.locator('#page-comments').waitFor({state:'hidden'});assert.equal(dialogs,0);
+  await capture();await input.waitFor();await input.press('End');await input.press('ControlOrMeta+End');await input.pressSequentially('Keep the title');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  assert.equal((await storedBookmarks(panel))[0].title,'Comment fixture  Keep the title');
+  await page.evaluate(()=>document.title='Changed page title');await capture();
+  await panel.waitForFunction(()=>document.querySelector('#comment-body')?.value==='Comment fixture\nKeep the title');
+  await capture('#second');await panel.waitForFunction(()=>document.querySelector('#comment-body')?.value==='Changed page title\n');
+  await input.pressSequentially('Replaced title');assert.equal(await input.inputValue(),'Replaced title');assert.equal(dialogs,0);
+});
+
+test('First save chooses only when same-named folders are ambiguous, then continues saving the draft', {timeout:30000}, async t=>{
+  const {panel,capture}=await setup(t,'en-US',false);
+  const folders=await panel.evaluate(async()=>[await chrome.bookmarks.create({parentId:'1',title:'inscribo'}),await chrome.bookmarks.create({parentId:'2',title:'inscribo'})]);
+  await capture();await panel.getByLabel('Comment',{exact:true}).fill('Choose my folder');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();
+  await panel.getByLabel('Choose an existing inscribo folder').waitFor();assert.equal((await panel.evaluate(()=>chrome.storage.local.get('commentBookmarkFolderId'))).commentBookmarkFolderId,undefined);
+  await panel.getByLabel('Choose an existing inscribo folder').selectOption(folders[1].id);
+  await panel.getByRole('button',{name:'Use this folder',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  assert.equal((await storedBookmarks(panel))[0].parentId,folders[1].id);
+  assert.equal((await panel.evaluate(id=>chrome.bookmarks.getChildren(id),folders[0].id)).length,0);
+});
+
+test('Automatic adoption reports existing bookmarks and never overwrites a matching note without reopening it', {timeout:30000}, async t=>{
+  const {panel,capture}=await setup(t,'en-US',false);const url=await capture();
+  const existing=await panel.evaluate(async url=>{
+    const folder=await chrome.bookmarks.create({parentId:'2',title:'inscribo'});
+    await chrome.bookmarks.create({parentId:folder.id,title:'Normal bookmark',url:'https://example.test/'});
+    return chrome.bookmarks.create({parentId:folder.id,title:'Existing note',url});
+  },url);
+  await panel.getByLabel('Comment',{exact:true}).fill('Do not overwrite the unseen note');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();
+  await panel.getByRole('alert').filter({hasText:'another window'}).waitFor();
+  await panel.getByRole('status').filter({hasText:'Using an existing folder. Existing bookmarks: 2'}).waitFor();
+  assert.equal((await panel.evaluate(id=>chrome.bookmarks.get(id),existing.id))[0].title,'Existing note');
+  assert.equal(await panel.getByLabel('Comment',{exact:true}).inputValue(),'Do not overwrite the unseen note');
+});
+
+test('Moving a note into nested folders keeps it visible and editable in place', {timeout:30000}, async t=>{
+  const {panel,page,capture}=await setup(t);await capture();await panel.getByLabel('Comment',{exact:true}).fill('Nested note');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  const note=(await storedBookmarks(panel))[0];
+  const target=await panel.evaluate(async note=>{
+    const domain=await chrome.bookmarks.create({parentId:note.parentId,title:'script.google.com'});
+    const articles=await chrome.bookmarks.create({parentId:domain.id,title:'Articles'});
+    await chrome.bookmarks.move(note.id,{parentId:articles.id});return articles.id;
+  },note);
+  await page.getByRole('button',{name:'Show comment',exact:true}).waitFor();assert.equal(await panel.locator('.comment-row').count(),1);
+  await panel.getByLabel('Comment',{exact:true}).fill('Edited in the nested folder');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  const updated=(await storedBookmarks(panel))[0];assert.equal(updated.parentId,target);assert.equal(updated.id,note.id);
+  panel.once('dialog',dialog=>dialog.accept());await panel.getByRole('button',{name:'Delete',exact:true}).click();
+  await page.getByRole('button',{name:'Show comment',exact:true}).waitFor({state:'detached'});
+  assert.equal((await panel.evaluate(id=>chrome.bookmarks.getChildren(id),target)).length,0);
+});
+
+test('Cancelling a draft during folder selection allows connecting the folder without saving that draft', {timeout:30000}, async t=>{
+  const {panel,capture}=await setup(t,'en-US',false);
+  await panel.evaluate(async()=>{await chrome.bookmarks.create({parentId:'1',title:'inscribo'});await chrome.bookmarks.create({parentId:'2',title:'inscribo'});});
+  await capture();await panel.getByLabel('Comment',{exact:true}).fill('Discard this draft');
+  await panel.getByRole('button',{name:'Save comment',exact:true}).click();await panel.getByLabel('Choose an existing inscribo folder').waitFor();
+  panel.once('dialog',dialog=>dialog.accept());await panel.getByRole('button',{name:'Cancel',exact:true}).click();
+  await panel.getByRole('button',{name:'Use this folder',exact:true}).click();
+  await panel.getByText('Comments are bookmark titles. Line breaks use two spaces.',{exact:true}).waitFor();
+  assert.equal((await storedBookmarks(panel)).length,0);
+  assert.equal(await panel.locator('#comment-body').count(),0);
 });

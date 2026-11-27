@@ -1,6 +1,28 @@
 // English message keys with Japanese translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "An inscribo bookmark folder is prepared automatically when you save.": "保存時に inscribo ブックマークフォルダを自動で用意します。",
+  "Several inscribo folders were found. Choose one to continue.": "inscribo フォルダが複数あります。保存先を選んでください。",
+  "Using an existing folder. Existing bookmarks:": "既存のフォルダを使用しています。登録済みのブックマーク：",
+  "Choose a folder again": "保存先を選び直す",
+  "Migrate previous comments": "以前のコメントを移行",
+  "Manage bookmarks": "ブックマークを管理",
+
+  "Comment storage": "コメントの保存先",
+  "Comments are bookmark titles. Line breaks use two spaces.": "コメント本文はブックマーク名になります。改行は半角スペース2つで保存します。",
+  "Choose an existing inscribo folder": "既存の inscribo フォルダを選択",
+  "Use this folder": "このフォルダを使う",
+  "Create a new folder": "新しいフォルダを作る",
+  "Previous local comments are kept until migration is verified.": "移行を確認できるまで、以前のコメントは端末内にも保持します。",
+  "Retry migration": "移行を再試行",
+  "Export previous comments": "以前のコメントを出力",
+  "Set up bookmark storage before saving comments.": "先にブックマークの保存先を設定してください。",
+  "The comment folder is missing. Choose a folder again.": "保存先フォルダが見つかりません。フォルダを選び直してください。",
+  "Choose an inscribo folder or create a new one.": "inscribo フォルダを選ぶか、新しく作成してください。",
+  "Multiple bookmarks use this comment URL. Remove the duplicates in Chrome first.": "同じコメントURLのブックマークが重複しています。Chromeで重複を解消してください。",
+  "An existing bookmark conflicts with a previous comment. Your previous comments have been kept.": "既存のブックマークと以前のコメントの内容が異なります。以前のコメントは保持しています。",
+  "Migration could not be verified. Your previous comments have been kept.": "移行結果を確認できませんでした。以前のコメントは保持しています。",
+
   "Comment display": "コメントの表示",
   "Hide comments": "非表示",
   "Show comment markers": "表示",
@@ -26,7 +48,6 @@ const messages = {
   "Export JSON": "JSONを出力",
   "No comments yet.": "コメントはまだありません。",
   "Select text on a page, then right-click to add a comment.": "ページ内の文章を選択し、右クリックからコメントを追加できます。",
-  "Saved on this device. Removing the extension deletes its comments.": "この端末内に保存します。拡張を削除するとコメントも削除されます。",
   "On another visit, right-click the page and choose Show page comments.": "再訪時はページを右クリックし「このページのコメントを表示」を選んでください。",
   "A new selection is waiting. Save your current comment or discard its changes.": "新しい選択箇所が届いています。編集中のコメントを保存するか、変更を破棄してください。",
   "Open new selection": "新しい選択箇所を開く",

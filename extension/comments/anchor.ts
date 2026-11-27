@@ -103,7 +103,7 @@ export function quoteLabel(url: string): string {
   const directive = parseAnchor(url);
   return directive.start + (directive.end ? ' … ' + directive.end : '');
 }
-export type PageComment = { url: string; comment: string; updatedAt: string };
+export type PageComment = { url: string; comment: string; updatedAt: string; revision?: string };
 export function readComment(value: unknown): PageComment {
   if (!value || typeof value !== 'object') throw new Error('Invalid comment.');
   const item = value as PageComment;

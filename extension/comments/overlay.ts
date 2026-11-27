@@ -50,8 +50,8 @@ export function createOverlay(onedit: (url: string) => void) {
     const missing: string[] = [];
     const t = (key: string) => i18n.t(key, language);
     for (const record of records) {
-      if (revisions.get(record.url) !== record.updatedAt) states.delete(record.url);
-      revisions.set(record.url, record.updatedAt);
+      if (revisions.get(record.url) !== (record.revision ?? record.updatedAt)) states.delete(record.url);
+      revisions.set(record.url, record.revision ?? record.updatedAt);
       const range = resolveAnchor(index, record.url);
       if (!range) { missing.push(record.url); continue; }
       ranges.push(range);
