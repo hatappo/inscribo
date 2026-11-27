@@ -4,7 +4,7 @@
   import { pageKey, quoteLabel, type PageComment } from './comments/anchor';
   import type { CommentStorageState, FolderChoice } from './comments/bookmark-store';
   import type { CommentDraft } from './comments/background';
-  let { t, draft, onclose }: { t: (key: string) => string; draft: CommentDraft | null; onclose: () => void } = $props();
+  let { t, draft }: { t: (key: string) => string; draft: CommentDraft | null } = $props();
   let storage = $state<CommentStorageState>({state: 'setup', legacyCount: 0, duplicateCount: 0});
   let choices = $state<FolderChoice[]>([]), folderChoice = $state(''), legacyRecords = $state<PageComment[]>([]);
   let refreshVersion = 0;
@@ -15,7 +15,7 @@
   let handled = '', initialized = $state(false), pending = $state<CommentDraft | null>(null);
   const dirty = $derived(Boolean(selected) && comment !== (original?.comment ?? initialText));
   async function request(operation: string, extra: Record<string, unknown> = {}) {
-    const result = await browser.runtime.sendMessage({ type: 'my-portal:comments', operation, ...extra });
+    const result = await browser.runtime.sendMessage({ type: 'inscribo:comments', operation, ...extra });
     if (!result?.ok) throw new Error(result?.error || 'Could not save or load comments. Please try again.');
     return result;
   }
@@ -82,7 +82,7 @@
     const statusChanged = (changes: Record<string, {newValue?: unknown}>, area: string) => { if (area === 'session' && changes.commentPageStatus) pageStatus = changes.commentPageStatus.newValue as typeof pageStatus ?? null; };
     browser.storage.onChanged.addListener(statusChanged);
     const changed = (message: {type?: string}) => {
-      if (message.type === 'my-portal:comments-changed') void refresh().catch(() => { error = 'Could not save or load comments. Please try again.'; });
+      if (message.type === 'inscribo:comments-changed') void refresh().catch(() => { error = 'Could not save or load comments. Please try again.'; });
     };
     browser.runtime.onMessage.addListener(changed);
     return () => { ++refreshVersion; browser.storage.onChanged.removeListener(statusChanged); browser.runtime.onMessage.removeListener(changed); };
@@ -110,11 +110,11 @@
   function mayLeave() { return !dirty || confirm(t('Discard unsaved changes?')); }
   function exportComments(items: PageComment[] = records) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(items.map(({url, comment, updatedAt}) => ({url, comment, updatedAt})), null, 2)], { type: 'application/json' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'my-portal-comments.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const link = document.createElement('a'); link.href = url; link.download = 'inscribo-comments.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 </script>
 <main id="page-comments">
-  <div class="settings-title-row"><h1 id="comments-heading" tabindex="-1">{t('Page comments')}</h1><button class="btn icon-button" aria-label={t('Close comments')} onclick={() => { if (mayLeave()) onclose(); }} disabled={busy}>×</button></div>
+  <div class="settings-title-row"><h1 id="comments-heading" tabindex="-1">{t('Page comments')}</h1></div>
   <p class="help">{t('Select text on a page, then right-click to add a comment.')}</p>
   <section class="comment-storage" aria-label={t('Comment storage')}>
     {#if storage.state === 'ready'}

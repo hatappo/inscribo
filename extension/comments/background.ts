@@ -16,7 +16,7 @@ const store = createBookmarkCommentStore({
   hasPermission: () => browser.permissions.contains({permissions: ['bookmarks']}),
 });
 export type CommentDraft = { url?: string; title?: string; tabId?: number; requestId: string; error?: string };
-const ADD = 'my-portal-add-comment', SHOW = 'my-portal-show-comments';
+const ADD = 'inscribo-add-comment', SHOW = 'inscribo-show-comments';
 let writeQueue = Promise.resolve();
 async function records(page?: string): Promise<PageComment[]> {
   return (await store.read()).records.filter(record => !page || pageKey(record.url) === page);
@@ -36,7 +36,7 @@ async function notifyTabs(items: PageComment[]) {
     let savedPage = false;
     try { savedPage = !!tab.url && pages.has(pageKey(tab.url)); } catch { /* Browser-internal pages are unsupported. */ }
     // Enabling comments also works on pages that were already open while hidden.
-    try { await browser.tabs.sendMessage(tab.id, {type: 'my-portal:comments-refresh'}, {frameId: 0}); }
+    try { await browser.tabs.sendMessage(tab.id, {type: 'inscribo:comments-refresh'}, {frameId: 0}); }
     catch {
       if (mode !== 'hidden' && savedPage) await browser.scripting.executeScript({ target: {tabId: tab.id}, files: ['content-scripts/comments.js'] }).catch(() => {});
     }
@@ -58,7 +58,7 @@ export function setupCommentBackground() {
       void records().then(async items => {
         await syncAutomatic(items);
         await notifyTabs(items);
-        await browser.runtime.sendMessage({type: 'my-portal:comments-changed'}).catch(() => {});
+        await browser.runtime.sendMessage({type: 'inscribo:comments-changed'}).catch(() => {});
       }).catch(() => {});
     }, 100);
   };
@@ -82,13 +82,13 @@ export function setupCommentBackground() {
       if (info.menuItemId === SHOW && readCommentDisplayMode((await browser.storage.local.get(COMMENT_DISPLAY_KEY))[COMMENT_DISPLAY_KEY]) === 'hidden') await browser.storage.local.set({[COMMENT_DISPLAY_KEY]: 'markers'});
       await browser.scripting.executeScript({ target: { tabId }, files: ['content-scripts/comments.js'] });
       if (info.menuItemId === SHOW) return;
-      const result = await browser.tabs.sendMessage(tabId, { type: 'my-portal:comments-capture' }, { frameId: 0 });
+      const result = await browser.tabs.sendMessage(tabId, { type: 'inscribo:comments-capture' }, { frameId: 0 });
       if (!result?.url) throw new Error(result?.error || 'Select some page text first.');
       await draft({ url: result.url, title: typeof result.title === 'string' ? result.title.slice(0, 2000) : '', tabId });
     })().catch(error => draft({ tabId, error: error instanceof Error && ['Select some page text first.', 'The selected text cannot be linked reliably.', 'This page is too large to annotate.', 'Comments currently support top-level HTML pages only.'].includes(error.message) ? error.message : 'Could not access this page. Try a regular HTML page.' }));
   });
   browser.runtime.onMessage.addListener((message, sender, reply) => {
-    if (message?.type !== 'my-portal:comments') return;
+    if (message?.type !== 'inscribo:comments') return;
     const panel = sender.id === browser.runtime.id && sender.url?.split(/[?#]/)[0] === `chrome-extension://${browser.runtime.id}/sidepanel.html`;
     let page: string | undefined;
     if (!panel && sender.id === browser.runtime.id && sender.tab?.id !== undefined && sender.frameId === 0 && sender.url) {

@@ -5,7 +5,7 @@ import markerIcon from '../assets/comment-marker.svg?raw';
 import type { CommentDisplayMode } from './display';
 /** The host never changes the page's layout; comment content is always plain text. */
 export function createOverlay(onedit: (url: string) => void) {
-  const host = document.createElement('div'); host.dataset.myPortalComments = '';
+  const host = document.createElement('div'); host.dataset.inscriboComments = '';
   host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important;';
   const root = host.attachShadow({ mode: 'open' });
   const style = document.createElement('style');
@@ -26,8 +26,8 @@ export function createOverlay(onedit: (url: string) => void) {
     @media(prefers-reduced-motion:reduce){.bubble{animation:none}.marker{transition:none}}
   `;
   root.append(style); document.documentElement.append(host);
-  const highlightStyle = document.createElement('style'); highlightStyle.dataset.myPortalComments = '';
-  highlightStyle.textContent = '::highlight(my-portal-comments){background-color:#edc46655;text-decoration:underline;text-decoration-color:#b2893b}';
+  const highlightStyle = document.createElement('style'); highlightStyle.dataset.inscriboComments = '';
+  highlightStyle.textContent = '::highlight(inscribo-comments){background-color:#edc46655;text-decoration:underline;text-decoration-color:#b2893b}';
   document.head.append(highlightStyle);
   let language: 'en' | 'ja' = 'en';
   let layout = () => {};
@@ -45,7 +45,7 @@ export function createOverlay(onedit: (url: string) => void) {
     language = lang;
     for (const cleanup of cleanups.splice(0)) cleanup();
     root.querySelectorAll('.marker,.bubble').forEach(element => element.remove());
-    if (mode === 'hidden' || !records.length) { layout = () => {}; CSS.highlights.delete('my-portal-comments'); return []; }
+    if (mode === 'hidden' || !records.length) { layout = () => {}; CSS.highlights.delete('inscribo-comments'); return []; }
     const index = indexDocument(), ranges: Range[] = [], entries: { range: Range; block: Element; marker: HTMLButtonElement; bubble: HTMLElement; expanded: () => boolean }[] = [];
     const missing: string[] = [];
     const t = (key: string) => i18n.t(key, language);
@@ -78,7 +78,7 @@ export function createOverlay(onedit: (url: string) => void) {
       cleanups.push(() => { clearTimeout(openTimer); clearTimeout(closeTimer); });
       entries.push({ range, block, marker, bubble, expanded }); update();
     }
-    CSS.highlights.set('my-portal-comments', new Highlight(...ranges));
+    CSS.highlights.set('inscribo-comments', new Highlight(...ranges));
     layout = () => {
       for (const { range, block, marker, bubble, expanded } of entries) {
         const rect = Array.from(range.getClientRects()).find(rect => rect.width > 0 && rect.height > 0);
@@ -99,9 +99,9 @@ export function createOverlay(onedit: (url: string) => void) {
     };
     schedule(); return missing;
   }
-  return { show, clear() { layout = () => {}; for (const cleanup of cleanups.splice(0)) cleanup(); root.querySelectorAll('.marker,.bubble').forEach(element => element.remove()); CSS.highlights.delete('my-portal-comments'); }, destroy() {
+  return { show, clear() { layout = () => {}; for (const cleanup of cleanups.splice(0)) cleanup(); root.querySelectorAll('.marker,.bubble').forEach(element => element.remove()); CSS.highlights.delete('inscribo-comments'); }, destroy() {
     for (const cleanup of cleanups) cleanup(); cancelAnimationFrame(frame);
     window.removeEventListener('scroll', schedule, true); window.removeEventListener('resize', schedule);
-    CSS.highlights.delete('my-portal-comments'); host.remove(); highlightStyle.remove();
+    CSS.highlights.delete('inscribo-comments'); host.remove(); highlightStyle.remove();
   } };
 }

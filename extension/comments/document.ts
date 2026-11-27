@@ -1,5 +1,5 @@
 import { createAnchor, findMatches, parseAnchor } from './anchor';
-const EXCLUDED = 'script,style,noscript,template,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-my-portal-comments],svg,canvas,iframe';
+const EXCLUDED = 'script,style,noscript,template,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-inscribo-comments],svg,canvas,iframe';
 const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TD|TH|TR|UL)$/;
 type Point = { node: Text; offset: number };
 export type TextIndex = { text: string; starts: Point[]; ends: Point[] };

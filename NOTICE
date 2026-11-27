@@ -1,15 +1,11 @@
-Alcove originated in gas-portal, copyright (c) 2026 gas-portal contributors,
-under the MIT license retained in LICENSE.
+Inscribo derives its annotation feature from My Portal Extension, previously
+Alcove and gas-portal, copyright (c) 2026 gas-portal contributors, under the
+MIT license retained in LICENSE. This attribution describes provenance;
+the current extension has no runtime dependency on those applications.
 
-Lucide external-link, refresh-cw, settings, eye, and eye-off icons retain
-their ISC and applicable MIT notices in extension/assets/*.svg and the bundle.
-
-The Alcove A icon uses an outlined glyph from Allura,
-copyright 2010 The Allura Project Authors (https://github.com/googlefonts/allura),
-licensed under SIL Open Font License 1.1. The full license is retained in
-extension/assets/FONT-LICENSE.txt and included in the extension build.
-Only the glyph outline is included, not the font binary. The cream/gold
-background and icon composition are maintained as SVG source.
+Lucide settings, lightbulb, lightbulb-off, and eye-closed icons retain their
+ISC and applicable MIT notices in extension/assets/*.svg and the bundle.
+The Inscribo I artwork is maintained as SVG paths, without an embedded font.
 
 WXT, Svelte, Skeleton, Tailwind CSS and other npm dependencies retain their
 respective upstream licenses.

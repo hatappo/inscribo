@@ -1,7 +1,7 @@
 import { browser } from 'wxt/browser';
 import { pageKey, type PageComment } from './anchor';
 import { COMMENT_DISPLAY_KEY, readCommentDisplayMode } from './display';
-const SCRIPT_ID = 'my-portal-comments-auto';
+const SCRIPT_ID = 'inscribo-comments-auto';
 /** Chrome site matches use exact hostnames (all ports), never wildcard subdomains. */
 function sitePattern(url: string): string {
   const parsed = new URL(pageKey(url));

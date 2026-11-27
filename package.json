@@ -1,8 +1,8 @@
 {
-  "name": "my-portal-ext",
-  "version": "0.5.0",
+  "name": "inscribo",
+  "version": "0.1.0",
   "private": true,
-  "description": "A Chrome side panel companion for My Portal, with bookmark import.",
+  "description": "Personal notes on any web page, saved in browser bookmarks.",
   "type": "module",
   "license": "MIT",
   "packageManager": "npm@12.2.2",
@@ -35,13 +35,5 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "wxt": "0.21.5"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/hatappo/my-portal-ext.git"
-  },
-  "bugs": {
-    "url": "https://github.com/hatappo/my-portal-ext/issues"
-  },
-  "homepage": "https://github.com/hatappo/my-portal-ext#readme"
+  }
 }

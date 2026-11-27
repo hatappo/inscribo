@@ -16,5 +16,5 @@
   <Tooltip.Trigger onfocusin={(event) => { open = !disabled && event.currentTarget.matches(':focus-visible'); }} onfocusout={() => { open = false; }}>
     {#snippet element(attributes)}{@render children({ ...attributes, 'aria-describedby': open && !disabled ? contentId : undefined } as HTMLAttributes<HTMLElement>)}{/snippet}
   </Tooltip.Trigger>
-  {#if open && !disabled && text}<Tooltip.Positioner class="hint-positioner"><Tooltip.Content class="portal-tooltip card preset-filled shadow-md">{text}</Tooltip.Content></Tooltip.Positioner>{/if}
+  {#if open && !disabled && text}<Tooltip.Positioner class="hint-positioner"><Tooltip.Content class="inscribo-tooltip card preset-filled shadow-md">{text}</Tooltip.Content></Tooltip.Positioner>{/if}
 </Tooltip>

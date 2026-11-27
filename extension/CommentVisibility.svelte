@@ -9,7 +9,7 @@
   import markerIcon from './assets/comment-marker.svg?raw';
   import expandedIcon from './assets/message-text.svg?raw';
   const options = [{value: 'hidden', label: 'Hide comments', icon: hiddenIcon}, {value: 'markers', label: 'Show comment markers', icon: markerIcon}, {value: 'expanded', label: 'Show comment text', icon: expandedIcon}];
-  let { t, disabled = false, concealed = false }: { t: (key: string) => string; disabled?: boolean; concealed?: boolean } = $props();
+  let { t, concealed = false }: { t: (key: string) => string; concealed?: boolean } = $props();
   let mode = $state<CommentDisplayMode>('markers'), ready = $state(false), busy = $state(false), error = $state('');
   let root: HTMLDivElement;
   function restoreInputSelection() {
@@ -32,10 +32,10 @@
     return () => { disposed = true; browser.storage.onChanged.removeListener(sync); };
   });
   async function change(value: string | null) {
-    if (!isCommentDisplayMode(value) || !ready || busy || disabled || concealed) return;
+    if (!isCommentDisplayMode(value) || !ready || busy || concealed) return;
     busy = true; error = '';
     try {
-      const result = await browser.runtime.sendMessage({type: 'my-portal:comments', operation: 'display-mode', mode: value});
+      const result = await browser.runtime.sendMessage({type: 'inscribo:comments', operation: 'display-mode', mode: value});
       if (!result?.ok) throw new Error('Save failed');
       mode = value;
     } catch { error = 'Could not save comment display settings. Please try again.'; }
@@ -44,12 +44,12 @@
 </script>
 <div bind:this={root} class="comment-visibility" class:concealed aria-hidden={concealed}>
   <SegmentedControl class="comment-display-control segmented-control" name="comment-display" value={mode}
-    disabled={!ready || busy || disabled || concealed} aria-label={t('Comment display')}
+    disabled={!ready || busy || concealed} aria-label={t('Comment display')}
     ids={{ item: value => 'comment-mode-' + value }} onValueChange={({ value }) => { void change(value); }}>
     <SegmentedControl.Control>
       <SegmentedControl.Indicator />
       {#each options as option (option.value)}
-        <Hint text={t(option.label)} triggerId={'comment-mode-' + option.value} disabled={disabled || concealed}>
+        <Hint text={t(option.label)} triggerId={'comment-mode-' + option.value} disabled={concealed}>
           {#snippet children(attributes)}
             <SegmentedControl.Item {...tooltipAttributes(attributes)} value={option.value}>
               <SegmentedControl.ItemHiddenInput aria-label={t(option.label)} onchange={restoreInputSelection} />
