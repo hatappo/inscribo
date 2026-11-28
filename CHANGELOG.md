@@ -1,16 +1,37 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-11-29
+
+Initial standalone Inscribo release. GitHub provides an installable development
+build; Chrome Web Store publication is separate.
 
 ### Added
 
-- Inscribo as an independent Chrome extension for private, passage-anchored web notes.
-- Native bookmark storage in `inscribo`, automatic first-save setup, and recursive flat reading of subfolders.
-- Page-title prefill, note editing/export, three annotation visibility modes, side-panel blackout, and English/Japanese settings.
-- Independent builds, packaging, CI, and browser tests. The initial package version is `0.1.0`.
+- Private notes anchored to selected web-page text using standard Text Fragment URLs.
+- Native Chrome bookmark storage in an automatically created or adopted `inscribo` folder, with recursive reading of subfolders and conflict-aware edits.
+- Inline creation, editing and confirmed deletion, plus a dedicated side-panel editor that preserves unsaved drafts and list position.
+- Three synchronized display modes: hidden, icons only, and note text. Modes are available in the footer, on-page controls and the extension action menu.
+- Automatic note restoration on saved-note sites, toolbar icons reflecting display mode, and per-page note-count badges.
+- All / This page list scopes, local text search, and trailing hashtag badges with searchable tag suggestions and AND filtering.
+- Chrome-managed favicons and custom image or emoji markers, normalized locally to bounded raster images.
+- Five-step onboarding with an editable example, persistent milestones, sequential completion animations and reduced-motion support.
+- Chrome-compatible bookmark HTML import/export, preserving folder structure, previewing conflicts and skipping duplicates. JSON transfer is not included.
+- Settings for language and markers, bookmark-folder access, manual refresh, and temporary operation feedback.
+- English, Spanish, Japanese, Latin and Simplified Chinese interfaces and linked READMEs.
+- A compact footer with blackout protection and a delayed decorative wordmark animation.
+- Independent builds, packaging, CI, and unit and browser regression tests.
 
 ### Changed
 
-- Removed portal embedding, navigation bridges, spreadsheet import, and external connection settings.
-- Introduced Inscribo-specific message/DOM identifiers and an I-based icon.
+- Removed My Portal embedding, navigation bridges, spreadsheet import and external connection settings.
+- Standardized user-facing terminology on Notes and adopted Inscribo-specific message and DOM identifiers.
+- Separated the side-panel editor, page-note layout and annotation stylesheet from their controllers.
 - Retained source Git history; historical release tags use the `upstream/my-portal-ext/` namespace.
+
+### Fixed
+
+- Constrained the tag-search input to its available width so it cannot overlap adjacent controls in narrow panels.
+
+- Kept inline typing, caret position and IME composition stable through page updates; prevented page shortcuts from handling note keystrokes.
+- Preserved drafts across language changes, settings navigation and bookmark refreshes.
+- Kept settings controls and tooltips consistent, including a Skeleton language menu with keyboard navigation.

@@ -1,19 +1,38 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { AppBar } from '@skeletonlabs/skeleton-svelte';
+  import { AppBar, Toast, createToaster } from '@skeletonlabs/skeleton-svelte';
   import { browser } from 'wxt/browser';
-  import { i18n } from './i18n.js';
+  import { i18n, type LanguagePreference } from './i18n.js';
+  import {createTutorialState} from './comments/onboarding-state';
   import CommentsPanel from './CommentsPanel.svelte';
+  import NoteSettings from './NoteSettings.svelte';
+  import BrandMark from './BrandMark.svelte';
+  import MarkerSettings from './MarkerSettings.svelte';
+  import LanguagePicker from './LanguagePicker.svelte';
+  import type { NoteData } from './comments/list';
   import CommentVisibility from './CommentVisibility.svelte';
   import Hint from './Hint.svelte';
   import { tooltipAttributes } from './tooltip-attributes';
   import type { CommentDraft } from './comments/background';
+  import githubIcon from './assets/github.svg?raw';
+  const homepage = browser.runtime.getManifest().homepage_url;
+  const issuesUrl = homepage && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(homepage) ? homepage + '/issues' : null;
   import settingsIcon from './assets/settings.svg?raw';
   import lightbulbIcon from './assets/lightbulb.svg?raw';
   import lightbulbOffIcon from './assets/lightbulb-off.svg?raw';
 
+  const toaster = createToaster({placement: 'bottom', duration: 4000, max: 2, offsets: {bottom: '60px', top: '12px', left: '12px', right: '12px'}});
+  function notify(message: string) { if (!concealed) toaster.info({id: message, title: message}); }
+  $effect(() => { if (concealed) toaster.remove(); });
+  const tutorial = createTutorialState(browser.storage.local, browser.storage.onChanged);
+  onMount(() => tutorial.start());
+  function openSettings() {
+    settingsOpen = true;
+    void tutorial.record('openedSettings');
+  }
+  let noteData = $state<NoteData | null>(null);
   let draft = $state<CommentDraft | null>(null), settingsOpen = $state(false);
-  let preference = $state<'auto' | 'en' | 'ja'>('auto'), languageBusy = $state(false), languageError = $state('');
+  let preference = $state<LanguagePreference>('auto'), languageBusy = $state(false), languageError = $state('');
   const language = $derived(i18n.resolve(preference, navigator.languages));
   const t = (key: string) => i18n.t(key, language);
   $effect(() => { document.documentElement.lang = language; });
@@ -36,12 +55,14 @@
     catch { privacyMode = true; privacyError = 'Could not save visibility. Content remains hidden. Double-click to try again.'; }
     finally { privacyBusy = false; }
   }
-  async function changeLanguage(event: Event) {
-    const input = event.currentTarget as HTMLSelectElement, next = i18n.preference(input.value);
+  async function changeLanguage(value: string) {
+    if (languageBusy) return;
+    const next = i18n.preference(value);
+    if (next === preference) return;
     languageBusy = true; languageError = '';
     try { await browser.storage.local.set({languagePreference: next}); preference = next; }
     catch { languageError = 'Could not save the language. Please try again.'; }
-    finally { languageBusy = false; input.value = preference; }
+    finally { languageBusy = false; }
   }
   onMount(() => {
     let disposed = false, privacyChanged = false, draftChanged = false, languageChanged = false;
@@ -67,11 +88,42 @@
   });
 </script>
 
-<AppBar class={'extension-header' + (concealed ? ' concealed' : '')}>
-  <AppBar.Toolbar class="header-toolbar">
-    <AppBar.Headline class="header-content"><span class="brand">Inscribo</span></AppBar.Headline>
-    <AppBar.Trail class="header-actions">
-      <CommentVisibility {t} {concealed} />
+
+<div class="panel-content" class:concealed>
+  <div class="panel-body" inert={concealed} aria-hidden={concealed}>
+    <div class="notes-screen" hidden={settingsOpen}><CommentsPanel {t} {notify} {draft} {tutorial} visible={!settingsOpen && !concealed} onsettings={openSettings} ondata={data => noteData = data} /></div>
+    {#if settingsOpen}
+      <main id="settings">
+        <div class="settings-title-row"><h1>{t('Settings')}</h1><button class="btn icon-button" aria-label={t('Close settings')} onclick={() => settingsOpen = false}>×</button></div>
+        <LanguagePicker value={preference} disabled={languageBusy} {t} onchange={changeLanguage} />
+        <MarkerSettings {t} />
+        <NoteSettings data={noteData} {t} {notify} />
+        {#if languageError}<p class="error" role="alert">{t(languageError)}</p>{/if}
+        {#if issuesUrl}
+          <div class="issue-help"><a href={issuesUrl} target="_blank" rel="noopener noreferrer">{@html githubIcon}<span>{t('Report a bug or request a feature on GitHub')}</span></a></div>
+        {/if}
+      </main>
+    {/if}
+    <Toast.Group {toaster} class="panel-toasts">
+      {#snippet children(toast)}
+        <Toast {toast} class="panel-toast bg-surface-100-900">
+          <Toast.Message><Toast.Title>{t(toast.title)}</Toast.Title></Toast.Message>
+          <Toast.CloseTrigger aria-label={t('Close')} />
+        </Toast>
+      {/snippet}
+    </Toast.Group>
+    {#if $tutorial.error}<p class="help" role="status">{t($tutorial.error)}</p>{/if}
+  </div>
+</div>
+
+<AppBar class={'extension-footer' + (concealed ? ' concealed' : '')}>
+  {#snippet element(attributes)}<footer {...attributes}>{@render footerContents()}</footer>{/snippet}
+</AppBar>
+{#snippet footerContents()}
+  <AppBar.Toolbar class="footer-toolbar">
+    <AppBar.Headline class="footer-content"><BrandMark /></AppBar.Headline>
+    <AppBar.Trail class="footer-actions">
+      <CommentVisibility {t} {concealed} ontutorialwarning={() => tutorial.warn()} />
       <Hint text={privacyLabel} disabled={!privacyReady} triggerId="privacy-toggle">
         {#snippet children(attributes)}
           <button {...tooltipAttributes(attributes)} id="privacy-toggle" class="btn icon-button" disabled={!privacyReady || privacyBusy} aria-label={privacyLabel} onclick={togglePrivacy}>
@@ -82,25 +134,23 @@
       </Hint>
       <Hint text={t('Inscribo settings')} disabled={concealed || settingsOpen} triggerId="settings-toggle">
         {#snippet children(attributes)}
-          <button {...tooltipAttributes(attributes)} id="settings-toggle" class="btn icon-button" disabled={concealed} aria-pressed={settingsOpen} aria-label={t('Inscribo settings')} onclick={() => settingsOpen = !settingsOpen}>{@html settingsIcon}</button>
+          <button {...tooltipAttributes(attributes)} id="settings-toggle" class="btn icon-button" disabled={concealed} aria-pressed={settingsOpen} aria-label={t('Inscribo settings')} onclick={() => { if (settingsOpen) settingsOpen = false; else openSettings(); }}>{@html settingsIcon}</button>
         {/snippet}
       </Hint>
     </AppBar.Trail>
   </AppBar.Toolbar>
   {#if privacyError}<p class="privacy-error" role="alert">{t(privacyError)}</p>{/if}
-</AppBar>
-<div class="panel-content" class:concealed>
-  <div class="panel-body" inert={concealed} aria-hidden={concealed}>
-    <div class="notes-screen" hidden={settingsOpen}><CommentsPanel {t} {draft} /></div>
-    {#if settingsOpen}
-      <main id="settings">
-        <div class="settings-title-row"><h1>{t('Inscribo settings')}</h1><button class="btn icon-button" aria-label={t('Close settings')} onclick={() => settingsOpen = false}>×</button></div>
-        <label for="extension-language">{t('Language')}</label>
-        <select id="extension-language" class="select" value={preference} disabled={languageBusy} onchange={changeLanguage}>
-          <option value="auto">{t('Automatic (browser)')}</option><option value="en">English</option><option value="ja">日本語</option>
-        </select>
-        {#if languageError}<p class="error" role="alert">{t(languageError)}</p>{/if}
-      </main>
-    {/if}
-  </div>
-</div>
+{/snippet}
+
+<style>
+  :global(.panel-toasts){width:min(340px,calc(100vw - 24px));z-index:90}
+  :global(.panel-toast){padding:12px 14px;border:1px solid var(--color-surface-300-700);border-radius:8px;box-shadow:0 6px 24px #0002;color:var(--note-text);font-size:12px;gap:12px}
+  :global(.panel-toast [data-part=title]){font-size:12px;font-weight:500;line-height:1.5}
+  :global(.panel-toast [data-part=close-trigger]){flex:none;width:24px;height:24px;padding:4px}
+  :global(.panel-toast [data-part=close-trigger] svg){width:16px;height:16px}
+
+  @media(prefers-reduced-motion:reduce){:global(.panel-toast){transition:none}}
+  .issue-help{margin-top:24px;padding-top:16px;border-top:1px solid var(--color-surface-200-800);font-size:12px;color:var(--color-surface-600-400)}
+  .issue-help a{display:inline-flex;align-items:center;gap:8px;text-underline-offset:3px}.issue-help a:hover{text-decoration:underline}
+  .issue-help :global(svg){width:16px;height:16px;flex:none}
+</style>
