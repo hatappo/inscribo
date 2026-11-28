@@ -5,11 +5,8 @@
   import { COMMENT_DISPLAY_KEY, isCommentDisplayMode, readCommentDisplayMode, type CommentDisplayMode } from './comments/display';
   import Hint from './Hint.svelte';
   import { tooltipAttributes } from './tooltip-attributes';
-  import hiddenIcon from './assets/eye-closed.svg?raw';
-  import markerIcon from './assets/comment-marker.svg?raw';
-  import expandedIcon from './assets/message-text.svg?raw';
-  const options = [{value: 'hidden', label: 'Hide comments', icon: hiddenIcon}, {value: 'markers', label: 'Show comment markers', icon: markerIcon}, {value: 'expanded', label: 'Show comment text', icon: expandedIcon}];
-  let { t, concealed = false }: { t: (key: string) => string; concealed?: boolean } = $props();
+  import { displayOptions as options } from './comments/display-options';
+  let { t, concealed = false, ontutorialwarning }: { ontutorialwarning: () => void; t: (key: string) => string; concealed?: boolean } = $props();
   let mode = $state<CommentDisplayMode>('markers'), ready = $state(false), busy = $state(false), error = $state('');
   let root: HTMLDivElement;
   function restoreInputSelection() {
@@ -38,6 +35,7 @@
       const result = await browser.runtime.sendMessage({type: 'inscribo:comments', operation: 'display-mode', mode: value});
       if (!result?.ok) throw new Error('Save failed');
       mode = value;
+      if (result.tutorialWarning) ontutorialwarning();
     } catch { error = 'Could not save comment display settings. Please try again.'; }
     finally { busy = false; await tick(); restoreInputSelection(); }
   }
@@ -68,5 +66,5 @@
   :global(.comment-display-control [data-part="item"]){width:26px;min-width:26px;height:30px;padding:4px}
   :global(.comment-display-control [data-part="item-text"]){display:flex;align-items:center;justify-content:center}
   :global(.comment-display-control svg){width:17px;height:17px;flex:none}
-  .comment-visibility-error{position:absolute;top:100%;right:0;width:min(260px,80vw);z-index:10;padding:10px;border:1px solid var(--color-error-400);border-radius:6px;background:var(--color-surface-50-950);font-size:12px}
+  .comment-visibility-error{position:absolute;bottom:calc(100% + 8px);right:0;width:min(260px,80vw);z-index:10;padding:10px;border:1px solid var(--color-error-400);border-radius:6px;background:var(--color-surface-50-950);font-size:12px}
 </style>

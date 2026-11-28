@@ -113,7 +113,7 @@ export function createBookmarkCommentStore(api: BookmarkStoreApi) {
     if (ctx.state !== 'ready') throw new Error(ctx.state === 'permission' ? errors.permission : ctx.state === 'missing' ? errors.missing : errors.setup);
     return ctx;
   }
-  async function setup(choice?: string) {
+  async function setup(choice?: string, example?: PageComment) {
     const ctx = await context();
     if (ctx.state === 'permission') throw new Error(errors.permission);
     if (ctx.state === 'ready') return {choices: [] as FolderChoice[], existingCount: 0};
@@ -131,6 +131,12 @@ export function createBookmarkCommentStore(api: BookmarkStoreApi) {
       const parent = flatten(tree).find(node => !node.unmodifiable && node.folderType === 'other') ?? tree[0]?.children?.find(node => node.id === '2');
       if (!parent) throw new Error(errors.setup);
       id = (await api.bookmarks.create({parentId: parent.id, title: COMMENT_FOLDER_NAME})).id;
+    }
+    // Seed only an empty folder, before marking initialization complete. Retrying
+    // after a partial failure adopts the existing bookmark instead of duplicating it.
+    if (example && !existingCount && !ctx.legacy.length) {
+      const record = readComment(example);
+      await api.bookmarks.create({parentId: id, url: record.url, title: commentTitle(record.comment)});
     }
     await api.storage.set({[COMMENT_FOLDER_KEY]: id});
     return {choices: [] as FolderChoice[], existingCount};
@@ -169,5 +175,6 @@ export function createBookmarkCommentStore(api: BookmarkStoreApi) {
     })) throw new Error(errors.migrationVerification);
     await api.storage.remove(ctx.legacy.map(([key]) => key));
   }
-  return {read, setup, write, migrate};
+  async function folderTree() { return (await requireFolder()).folder!; }
+  return {read, setup, write, migrate, folderTree};
 }
