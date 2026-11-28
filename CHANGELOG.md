@@ -30,6 +30,8 @@ build; Chrome Web Store publication is separate.
 
 ### Fixed
 
+- Constrained the tag-search input to its available width so it cannot overlap adjacent controls in narrow panels.
+
 - Kept inline typing, caret position and IME composition stable through page updates; prevented page shortcuts from handling note keystrokes.
 - Preserved drafts across language changes, settings navigation and bookmark refreshes.
 - Kept settings controls and tooltips consistent, including a Skeleton language menu with keyboard navigation.

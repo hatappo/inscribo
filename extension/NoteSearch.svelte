@@ -128,7 +128,7 @@
   :global(.note-search-control){display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:34px;padding:3px 5px;border:1px solid var(--color-surface-300-700);border-radius:6px;background:var(--color-surface-50-950)}
   :global(.note-search-control):focus-within{outline:2px solid var(--note-text);outline-offset:2px}
   .search-input-wrap{position:relative;flex:1;min-width:70px}
-  input{width:100%;min-width:0;height:26px;padding:2px 4px;font-size:13px;background:transparent;border:0;outline:none}
+  input{width:100%;max-width:100%;min-width:0;height:26px;padding:2px 4px;font-size:13px;background:transparent;border:0;outline:none}
   input:focus-visible{outline:none}
   .search-placeholder{position:absolute;left:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;color:var(--color-surface-500);opacity:.8;pointer-events:none}
   .search-placeholder :global(svg){width:16px;height:16px}

@@ -1140,6 +1140,13 @@ test('Hashtag suggestions form removable AND filters alongside text, scopes and 
   await input.fill('');
   await panel.setViewportSize({width:320,height:850});
   assert.equal(await panel.locator('#page-comments').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  // Skeleton can impose an intrinsic input width; it must never cover adjacent controls.
+  for (const width of [280, 320, 360]) {
+    await panel.setViewportSize({width, height:850});
+    assert.equal(await input.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right + 1), true);
+    assert.equal(await panel.locator('#page-comments').evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  }
+  await panel.setViewportSize({width:320, height:850});
   await panel.screenshot({path:'/tmp/inscribo-hashtag-search.png'});
   await panel.getByRole('button',{name:/^Remove tag #work$/i}).click();
   await panel.waitForFunction(()=>document.querySelector('.result-count')?.textContent==='2 / 4');
