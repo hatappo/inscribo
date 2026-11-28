@@ -1,3 +1,5 @@
+import overlayStyles from './overlay.css?raw';
+import {anchorBlock, createOverlayLayout, type OverlayEntry} from './overlay-layout';
 import closeIcon from '../assets/x.svg?raw';
 import {markerBlob} from './marker-image';
 import type { PageComment } from './anchor';
@@ -16,26 +18,7 @@ export function createOverlay(mutate: MutateComment, onViewed: (url: string) => 
   // mistake typing in a note for page navigation. Keep native editing defaults.
   for (const type of ['keydown', 'keypress', 'keyup']) root.addEventListener(type, event => event.stopPropagation());
   const style = document.createElement('style');
-  style.textContent = `
-    :host{color-scheme:light;--comment-text:#1f2937;--card:#fff;--border:#dce1e5;--muted:#63717f;--hover:#f1f4f6}
-    *{box-sizing:border-box}button{font:inherit;cursor:pointer;color:inherit}
-    .marker{position:fixed;width:30px;height:30px;border:0;background:transparent;pointer-events:auto;display:grid;place-items:center;padding:0;filter:drop-shadow(0 2px 3px #22222218);border-radius:6px;transition:transform .16s ease,filter .16s ease}
-    .marker svg,.marker canvas{width:100%;height:100%}.marker:hover{transform:translateY(-1px);filter:drop-shadow(0 3px 5px #22222230)}
-    .marker:focus-visible{outline:2px solid #9e773e;outline-offset:3px}
-    .marker[aria-expanded=true]{filter:drop-shadow(0 2px 5px #98703940)}
-    .bubble{font:400 15px/1.75 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--comment-text);position:fixed;width:min(320px,calc(100vw - 24px));max-height:min(380px,calc(100vh - 24px));overflow:auto;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 48px -12px #18232f38,0 3px 12px #18232f14;pointer-events:auto;transform-origin:var(--origin-x,16px) var(--origin-y,0px);animation:arrive .2s cubic-bezier(.16,1,.3,1)}
-    .bubble[hidden],.marker[hidden]{display:none}.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.75}
-    .card-controls{border-top:1px solid var(--border);margin-top:12px;padding-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-    .body[hidden]+.card-controls{border-top:0;margin-top:0;padding-top:0}
-    .card-actions{display:flex;align-items:center;gap:4px;flex:1}.card-controls button{font:500 12px/1.4 system-ui;border:0;border-radius:6px;background:transparent;padding:6px 8px;color:var(--muted)}
-    .card-controls button:hover{background:var(--hover);color:var(--comment-text)}.card-controls button:focus-visible{outline:2px solid #9e773e;outline-offset:2px}.card-controls button:disabled{opacity:.5;cursor:default}
-    .card-controls .icon-action{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:6px}.icon-action svg{width:18px;height:18px}
-    .display-modes{display:flex;gap:2px;border-radius:8px;background:var(--hover);padding:2px}.display-modes button{padding:5px;display:grid;place-items:center}.display-modes svg{width:19px;height:19px}.display-modes [aria-pressed=true]{background:var(--card);color:var(--comment-text);box-shadow:0 1px 3px #0002}
-    .comment-input{font:inherit;line-height:1.6;width:100%;resize:vertical;min-height:100px;max-height:220px;color:var(--comment-text);background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px}.card-controls p{width:100%;margin:0;font-size:13px}.card-controls .error{color:light-dark(#a12727,#ffb4ab)}
-    @keyframes arrive{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:scale(1)}}
-    @media(prefers-color-scheme:dark){:host{color-scheme:dark;--comment-text:#f1f5f9;--card:#222830;--border:#404851;--muted:#aab5c0;--hover:#323b45}}
-    @media(prefers-reduced-motion:reduce){.bubble{animation:none}.marker{transition:none}}
-  `;
+  style.textContent = overlayStyles;
   root.append(style); document.documentElement.append(host);
   const highlightStyle = document.createElement('style'); highlightStyle.dataset.inscriboComments = '';
   highlightStyle.textContent = '::highlight(inscribo-comments){background-color:#edc46655;text-decoration:underline;text-decoration-color:#b2893b}';
@@ -92,7 +75,7 @@ export function createOverlay(mutate: MutateComment, onViewed: (url: string) => 
     for (const cleanup of cleanups.splice(0)) cleanup();
     root.querySelectorAll('.marker,.bubble').forEach(element => element.remove());
     if (!records.length) { layout = () => {}; CSS.highlights.delete('inscribo-comments'); return []; }
-    const index = indexDocument(), ranges: Range[] = [], entries: { url: string; open: () => void; range: Range; block: Element; marker: HTMLButtonElement; bubble: HTMLElement; expanded: () => boolean }[] = [];
+    const index = indexDocument(), ranges: Range[] = [], entries: OverlayEntry[] = [];
     const missing: string[] = [];
     const t = (key: string) => i18n.t(key, language);
     for (const record of records) {
@@ -141,28 +124,7 @@ export function createOverlay(mutate: MutateComment, onViewed: (url: string) => 
       schedule();
       return missing;
     };
-    const notified = new Set<string>();
-    layout = () => {
-      for (const { url, range, block, marker, bubble, expanded } of entries) {
-        const rect = Array.from(range.getClientRects()).find(rect => rect.width > 0 && rect.height > 0);
-        const visible = rect && rect.bottom >= 0 && rect.top < innerHeight && rect.right >= 0 && rect.left < innerWidth;
-        marker.hidden = !visible; bubble.hidden = !visible || !expanded();
-        if (!rect || !visible) continue;
-        // Avoid covering text immediately before a selection that begins mid-line.
-        const above = rect.left < 38 || rect.left - block.getBoundingClientRect().left > 30;
-        const x = Math.max(4, Math.min(innerWidth - 34, above ? rect.left : rect.left - 34));
-        const y = Math.max(4, Math.min(innerHeight - 34, above ? rect.top - 32 : rect.top - 3));
-        marker.style.left = x + 'px'; marker.style.top = y + 'px';
-        const left = Math.max(12, Math.min(innerWidth - bubble.offsetWidth - 12, x));
-        const top = Math.max(12, Math.min(innerHeight - bubble.offsetHeight - 12, Math.max(y + 36, rect.bottom + 6)));
-        bubble.style.left = left + 'px'; bubble.style.top = top + 'px';
-        bubble.style.setProperty('--origin-x', (x + 15 - left) + 'px');
-        bubble.style.setProperty('--origin-y', (y + 15 - top) + 'px');
-        const showingNote = !bubble.hidden && !bubble.querySelector<HTMLElement>('.body')!.hidden && creation?.record.url !== url;
-        if (!showingNote) notified.delete(url);
-        else if (!notified.has(url)) { notified.add(url); onViewed(url); }
-      }
-    };
+    layout = createOverlayLayout(entries, onViewed, creation?.record.url);
     reveal = url => {
       const entry = entries.find(entry => entry.url === url);
       if (!entry) return false;
@@ -185,10 +147,4 @@ export function createOverlay(mutate: MutateComment, onViewed: (url: string) => 
     window.removeEventListener('scroll', schedule, true); window.removeEventListener('resize', schedule);
     CSS.highlights.delete('inscribo-comments'); host.remove(); highlightStyle.remove();
   } };
-}
-
-function anchorBlock(range: Range): Element {
-  let block = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement!;
-  while (block.parentElement && ['inline', 'contents'].includes(getComputedStyle(block).display)) block = block.parentElement;
-  return block;
 }

@@ -2070,3 +2070,28 @@ test('Footer wordmark reveals a cat after a deliberate hover, restores on leave 
   await panel.emulateMedia({reducedMotion:'reduce'});await brand.hover();await panel.waitForTimeout(1700);
   assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
 });
+
+test('Page note layout stays within a narrow viewport and follows scrolling after editing', {timeout:30000}, async t => {
+  const {page, panel, capture} = await setup(t);
+  await capture();
+  await panel.locator('#comment-body').fill('A note near the viewport edge');
+  await panel.getByRole('button', {name:'Save note', exact:true}).click();
+  await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
+  await selectMode(panel, 'expanded');
+  await page.setViewportSize({width:360, height:600});
+  const bubble = page.locator('[data-inscribo-comments] .bubble');
+  await bubble.waitFor();
+  await bubble.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished.catch(() => {}))));
+  const bounds = await bubble.boundingBox();
+  assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 360);
+  assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 600);
+  await bubble.getByRole('button', {name:'Edit', exact:true}).click();
+  await bubble.getByLabel('Note', {exact:true}).fill('Edited without moving off screen');
+  await bubble.getByRole('button', {name:'Save note', exact:true}).click();
+  await bubble.getByText('Edited without moving off screen', {exact:true}).waitFor();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await bubble.waitFor({state:'hidden'});
+  await page.evaluate(() => scrollTo(0, 0));
+  await bubble.waitFor();
+  assert.equal((await storedBookmarks(panel))[0].title, 'Edited without moving off screen');
+});

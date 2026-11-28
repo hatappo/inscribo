@@ -10,11 +10,10 @@
   import {indexNotes, searchNotes, searchTerms} from './comments/search';
   import openIcon from './assets/external-link.svg?raw';
   import Hint from './Hint.svelte';
-  import IconAction from './IconAction.svelte';
+  import NoteEditor from './NoteEditor.svelte';
   import { tooltipAttributes } from './tooltip-attributes';
   import NoteSearch from './NoteSearch.svelte';
   import {splitNoteTags, filterTags, tagSuggestions} from './comments/tags';
-  import trashIcon from './assets/trash.svg?raw';
   import { browser } from 'wxt/browser';
   import { pageKey, quoteLabel, type PageComment } from './comments/anchor';
   import type { CommentStorageState, FolderChoice } from './comments/bookmark-store';
@@ -202,21 +201,11 @@
   {#if error}<p class="error" role="alert">{t(error)}</p>{/if}
   {#if selected}
     {#if pageStatus?.page === pageKey(selected) && (pageStatus.error || pageStatus.missing.includes(selected))}<p class="error" role="status">{t(pageStatus.error || 'The text could not be located. The comment is still saved.')}</p>{/if}
-    <form onsubmit={event => { event.preventDefault(); void save(); }}>
-      <a class="comment-page" href={selected} target="_blank" rel="noreferrer" onclick={event => { if (original) void openNote(event, selected); }}><Favicon pageUrl={selected} />{new URL(selected).hostname} ↗</a>
-      <blockquote class="comment-quote">{quoteLabel(selected)}</blockquote>
-      <label for="comment-body">{t('Comment')}</label>
-      <textarea id="comment-body" class="textarea" rows="6" maxlength="10000" bind:value={comment} disabled={busy}></textarea>
-      <p class="help">{t('Add tags at the end: #work #ideas.')}</p>
-      <div class="actions editor-actions">
-        <button type="submit" class="btn preset-filled-primary-500" disabled={busy || storage.state !== 'ready' || storage.legacyCount > 0 || choices.length > 0 || !comment.trim()}>{t('Save comment')}</button>
-        <button type="button" class="btn preset-tonal" disabled={busy} onclick={backToNotes}>{t('Cancel')}</button>
-        {#if original}
-          <IconAction label={t('Delete')} icon={trashIcon} class="delete-note" danger disabled={busy || storage.state !== 'ready'} onclick={remove} />
-        {/if}
-      </div>
-      <p role="status" class="help">{t(status)}</p>
-    </form>
+    <NoteEditor url={selected} bind:comment existing={!!original} {busy} {status} {t}
+      canSave={storage.state === 'ready' && !storage.legacyCount && !choices.length}
+      canDelete={storage.state === 'ready'}
+      onsave={() => { void save(); }} oncancel={() => { void backToNotes(); }}
+      ondelete={() => { void remove(); }} onopen={(event, url) => { void openNote(event, url); }} />
   {/if}
   {#if !selected && storage.state === 'ready'}
   <div class="section-heading">
@@ -270,9 +259,8 @@
   {/if}
 </main>
 <style>
-  .editor-actions{align-items:center}:global(.editor-actions .delete-note){margin-inline-start:auto}
-  #page-comments{flex:1;min-height:0}.comment-page{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--color-primary-700-300);overflow-wrap:anywhere}
-  .comment-quote{margin:12px 0;border-left:3px solid var(--color-primary-400);padding:8px 12px;background:var(--color-surface-100-900);border-radius:0 6px 6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:140px;overflow:auto}
+  #page-comments{flex:1;min-height:0}
+
   .comment-list{list-style:none;padding:0;margin:8px 0}.comment-list li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--color-surface-200-800)}
   .comment-row{flex:1;min-width:0;text-align:left;width:100%;display:grid;gap:5px;padding:12px 8px;border-radius:6px}.comment-row:hover{background:var(--color-surface-100-900)}
   .comment-origin{display:flex;align-items:center;gap:6px;min-height:16px;font-size:10px;color:var(--color-surface-600-400)}.comment-excerpt,.comment-preview{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.comment-excerpt{font-size:12px;font-weight:600}.comment-preview{font-size:12px;color:var(--color-surface-600-400)}
