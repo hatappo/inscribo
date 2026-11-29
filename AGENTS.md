@@ -10,3 +10,5 @@
 - Keep annotation bodies plain text. Do not log private notes, page contents, credentials, or user configuration.
 - Do not commit generated output or dependencies.
 - Update CHANGELOG.md for releases. Tags and GitHub builds are distinct from Chrome Web Store publication.
+
+- Edit translations only in `extension/locales/*.js`. The build generates Chrome metadata catalogs from these same sources; never commit generated `_locales` files. Chrome metadata follows its UI language, independently of the in-app picker.

@@ -67,6 +67,8 @@ La búsqueda se oculta si el ámbito All/This page no contiene notas. Si una bú
 
 La interfaz, los menús contextuales y los controles de página están disponibles en inglés, español, japonés, latín y chino simplificado. **Automático** sigue las preferencias ordenadas del navegador y usa inglés si ninguna es compatible. Actualmente las variantes regionales del chino usan chino simplificado. La selección manual tiene prioridad. Las opciones siguen el orden de códigos: en, es, ja, la, zh.
 
+La descripción de la extensión y la ayuda inicial del botón siguen el idioma de la interfaz de Chrome mediante catálogos estándar `_locales` (en, es, ja, zh_CN; inglés como alternativa). Se generan al compilar desde las mismas traducciones de `extension/locales/*.js`; no edites los archivos generados. La selección de idioma dentro de la aplicación es independiente. El latín sigue disponible en la aplicación, aunque Chrome no lo admite como idioma de extensión.
+
 **Icono de las notas** acepta PNG, JPEG o WebP sin animación, hasta 5 MB y 4096 píxeles por lado. Las API del navegador lo convierten a PNG de 128 × 128, como máximo 100 KB, respetando las proporciones con márgenes transparentes. No se admiten SVG ni imágenes animadas. Solo se guarda localmente la imagen convertida; no se sube, no se guarda en marcadores ni se sincroniza. Se elimina al desinstalar. La vista previa tiene el tamaño real del marcador. **Restaurar icono original** actualiza también las páginas abiertas.
 
 **Elegir imagen** y **Elegir emoji** son botones de icono adyacentes con descripciones emergentes. El emoji se introduce en un diálogo; el botón para restaurar el icono predeterminado aparece debajo solo cuando hay uno personalizado.

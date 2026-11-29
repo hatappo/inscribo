@@ -8,7 +8,7 @@ permissions or submit anything to the store.
 | Field | Value |
 | --- | --- |
 | Name | Inscribo |
-| Short description | Personal notes on any web page, saved in your Chrome bookmarks. |
+| Short description | `extensionDescription.message` in the generated `_locales/en/messages.json` |
 | Detailed description | [listing/description.txt](listing/description.txt) |
 | Category | Productivity / Tools (choose the closest current dashboard option) |
 | Primary listing language | English |
@@ -19,9 +19,16 @@ permissions or submit anything to the store.
 | Privacy answers | [listing/privacy-practices.md](listing/privacy-practices.md) |
 | Test instructions | [listing/reviewer-notes.md](listing/reviewer-notes.md) |
 
-The application supports en/es/ja/la/zh independently of its manifest. This kit
-uses English only; it does not claim `_locales`-based store listing localization.
-The short description above matches the manifest and is below 132 characters.
+The build generates standard Chrome `_locales` catalogs for en/es/ja/zh_CN from
+`extension/locales/*.js`, the same translation source used by the app. The manifest
+uses these for the name, short description and initial toolbar tooltip. Edit the
+source catalogs, never the generated JSON. Chrome chooses its own UI language;
+the app picker remains independent and also supports Latin.
+
+The generated files are under `extension/.output/chrome-mv3/_locales/`. All short
+descriptions are checked against the 132-character limit. This kit still provides
+English detailed listing copy and artwork; translated detailed listings and
+artwork are not generated.
 
 ## Generate and inspect artwork
 

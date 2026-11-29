@@ -67,6 +67,8 @@ Search is hidden when the selected All/This page scope contains no notes. A zero
 
 The interface, context menus, and page controls support English, Spanish, Japanese, Latin, and Simplified Chinese. **Automatic** follows the browser's ordered language preferences, falling back to English. Chinese regional variants currently use Simplified Chinese. Manual selection takes precedence. Options use stable language-code order: en, es, ja, la, zh.
 
+Chrome's extension description and initial toolbar tooltip follow Chrome's UI language through standard `_locales` catalogs (en, es, ja, zh_CN; English fallback). They are generated from the same `extension/locales/*.js` translations during build; do not edit the generated files. The in-app language picker is independent. Latin remains available in the app because Chrome does not support it as an extension locale.
+
 **Note icon** accepts static PNG, JPEG, or WebP, up to 5 MB and 4096 pixels per side. Browser APIs convert it to a 128 × 128 PNG, at most 100 KB, preserving proportions with transparent padding. SVG and animated images are unsupported. Only the converted image is stored locally, without uploads or bookmark storage; it is not synced and is removed on uninstall. The preview uses the actual marker size. **Restore default icon** also updates open pages.
 
 **Choose image** and **Choose emoji** are adjacent icon buttons with tooltips. Emoji entry opens in a dialog; **Restore default icon** appears on its own row only when a custom icon is saved.
