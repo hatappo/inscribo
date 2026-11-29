@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Run ordinary CI on pull requests and main only, cancel superseded CI runs, and keep version-tag validation in Release. Manual CI remains available.
+- Split browser coverage into feature suites with shared isolated fixtures and two concurrent test processes. Use a virtual clock for the full wordmark sequence while preserving real-time visual animation checks.
+
 ## 0.1.2 — 2026-11-29
 
 ### Added
