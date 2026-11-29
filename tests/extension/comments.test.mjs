@@ -2057,25 +2057,30 @@ test('Inline input restores its caret after a settings redraw and keeps keyboard
 });
 
 
-test('Footer wordmark reveals a cat after a deliberate hover, restores on leave and respects reduced motion', {timeout:20000},async t=>{
+test('Footer wordmark forms a rabbit from its serif letters after a deliberate hover, restores on leave and respects reduced motion', {timeout:20000},async t=>{
   const {panel}=await setup(t);await panel.setViewportSize({width:320,height:800});
   await panel.emulateMedia({reducedMotion:'no-preference'});
-  const brand=panel.getByRole('img',{name:'Inscribo',exact:true}),cat=brand.locator('.cat'),suffix=brand.locator('.suffix');
+  const brand=panel.getByRole('img',{name:'Inscribo',exact:true}),animal=brand.locator('.animal'),suffix=brand.locator('.suffix');
   const footer=await panel.locator('.extension-footer').boundingBox(),before=await brand.boundingBox();
   await brand.hover();await panel.waitForTimeout(250);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');
+  assert.equal(await animal.evaluate(el=>getComputedStyle(el).opacity),'0');
   assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
   await panel.mouse.move(0,0);await panel.waitForTimeout(800);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0','A passing pointer must not start the effect later');
-  await brand.hover();await panel.waitForFunction(()=>getComputedStyle(document.querySelector('.brand .cat')).opacity==='1');
+  assert.equal(await animal.evaluate(el=>getComputedStyle(el).opacity),'0','A passing pointer must not start the effect later');
+  await brand.hover();await panel.waitForFunction(()=>getComputedStyle(document.querySelector('.brand .animal')).opacity==='1');
   await brand.evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).map(animation=>animation.finished));});
   assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'0');
+  assert.equal(await brand.locator('.initial').innerText(),'I');
+  assert.equal(await animal.locator('.ear').innerText(),'i');
+  assert.equal(await animal.locator('.muzzle').innerText(),'o');
+  assert.equal(await brand.locator('.initial').evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await animal.locator('.ear').evaluate(el=>getComputedStyle(el).fontFamily),await brand.evaluate(el=>getComputedStyle(el).fontFamily));
   assert.deepEqual(await brand.boundingBox(),before);assert.deepEqual(await panel.locator('.extension-footer').boundingBox(),footer);
-  await panel.locator('.extension-footer').screenshot({path:'/tmp/inscribo-cat-footer.png'});
+  await panel.locator('.extension-footer').screenshot({path:'/tmp/inscribo-letterform-footer.png'});
   await panel.mouse.move(0,0);await panel.waitForTimeout(600);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await animal.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
   await panel.emulateMedia({reducedMotion:'reduce'});await brand.hover();await panel.waitForTimeout(1700);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await animal.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
 });
 
 test('Page note layout stays within a narrow viewport and follows scrolling after editing', {timeout:30000}, async t => {
