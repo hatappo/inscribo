@@ -92,7 +92,7 @@
               autocomplete="off" spellcheck="false"
               oninput={event => { const value = event.currentTarget.value; attributes.oninput?.(event); update(value); trackCaret(); }}
               onfocus={event => { attributes.onfocus?.(event); focused = true; trackCaret(); }}
-              onselect={trackCaret} onclick={trackCaret}
+              onselect={() => { if (caret !== input.selectionStart) trackCaret(); }} onclick={trackCaret}
               onkeydown={event => { if (!keydown(event)) attributes.onkeydown?.(event); }}
               oncompositionstart={() => { composing = true; }}
               oncompositionend={() => { composing = false; update(input.value); trackCaret(); }} />

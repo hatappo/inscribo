@@ -10,6 +10,10 @@
 
 - Simplified the English store description.
 
+### Fixed
+
+- Preserve the keyboard-selected tag suggestion when a delayed input selection event leaves the caret unchanged.
+
 ## 0.1.1 — 2026-11-29
 
 ### Added
