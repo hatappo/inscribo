@@ -27,6 +27,8 @@ In `chrome://extensions`, enable Developer mode, choose Load unpacked, and selec
 
 The current version is `0.1.2`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
 
+Browser tests are grouped by feature and run in at most four isolated Chromium instances at once. The wordmark sequence uses a virtual clock; visual animation checks remain real-time. CI runs for pull requests and pushes to main, cancels superseded runs, and can be started manually. Version tags run the Release workflow only.
+
 ## Write and read notes
 
 First, choose **Initialize Inscribo** to allow bookmark access and prepare the `inscribo` folder. This is needed once, unless access is revoked or the folder is removed. A single existing folder is adopted; multiple namesakes require a choice. A new or empty folder receives one editable example linked to this README when a GitHub repository URL is available at build time. Existing bookmarks are preserved. Adopting a populated folder and manually refreshing bookmarks show a brief toast; routine loads stay quiet.

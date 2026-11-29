@@ -27,6 +27,8 @@ In `chrome://extensions` modum programmatoris activa, elige Load unpacked, deind
 
 Versio praesens est `0.1.2`. Aedificatio vel creatio ZIP neque versionem neque extensionem in Chrome Web Store publicat.
 
+Probationes navigatri secundum munera dividuntur; ad summum quattuor instantiae Chromium separatae simul currunt. Series nominis horologio virtuali probatur; probationes visibiles animationum tempore vero manent. CI ad petitiones coniunctionis et mutationes in main missas currit, probationes superatas intermittit et manu quoque excitari potest. Notae versionum solum cursum Release excitant.
+
 ## Notas scribere et legere
 
 Primum elige **Inscribo praeparare** ut accessum ad notas librarias permittas et loculum `inscribo` constituas. Semel tantum opus est, nisi permissio revocatur aut loculus deletur. Unus loculus exstans adhibetur; si plures idem nomen habent, unum elige. Loculo novo aut vacuo nota exempli causa additur, quae hunc README aperit, si URL repositorii GitHub tempore compilationis adest. Notae librariae exstantes servantur. Cum archivum plenum adhibetur aut notae ex signaculis manu renovantur, brevis nuntius ostenditur; in lectione ordinaria nullus.

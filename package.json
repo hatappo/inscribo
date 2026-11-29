@@ -17,7 +17,7 @@
     "lint": "oxlint",
     "typecheck": "wxt prepare extension && svelte-check --tsconfig ./extension/tsconfig.json",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "npm run build && node --test tests/extension/*.test.mjs",
+    "test:browser": "npm run build && node --test --test-concurrency=4 tests/extension/*.test.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "store:assets": "npm run build && node scripts/generate-store-assets.mjs",
     "store:verify": "node scripts/verify-store-assets.mjs"
