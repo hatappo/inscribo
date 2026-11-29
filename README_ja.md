@@ -22,10 +22,10 @@ npm run build
 - `npm run dev`：WXTの開発モード。
 - `npm run check`：リンター、型チェック、単体テスト、本番ビルド。
 - `npm run test:browser`：隔離したChromiumプロファイルでのテスト。
-- `npm run zip`：`extension/.output/inscribo-0.1.1-chrome.zip` を生成。
+- `npm run zip`：`extension/.output/inscribo-0.1.2-chrome.zip` を生成。
 - `node scripts/capture-tutorial.mjs`: ビルド後、使い捨てのChromiumデータで必要範囲に切り出したチュートリアル画像を再生成します。
 
-現在のバージョンは `0.1.1` です。ビルドやZIP生成だけではリリースやChromeウェブストアへの公開は行われません。
+現在のバージョンは `0.1.2` です。ビルドやZIP生成だけではリリースやChromeウェブストアへの公開は行われません。
 
 ## ノートを書く・読む
 

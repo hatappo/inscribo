@@ -22,10 +22,10 @@ En `chrome://extensions`, activa el modo de desarrollador, elige Cargar descompr
 - `npm run dev`: modo de desarrollo de WXT.
 - `npm run check`: linter, comprobación de tipos, pruebas unitarias y compilación de producción.
 - `npm run test:browser`: pruebas con perfiles aislados de Chromium.
-- `npm run zip`: genera `extension/.output/inscribo-0.1.1-chrome.zip`.
+- `npm run zip`: genera `extension/.output/inscribo-0.1.2-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: después de compilar, regenera las capturas recortadas con datos desechables de Chromium.
 
-La versión actual es `0.1.1`. Compilar o generar un ZIP no publica una versión ni una ficha en Chrome Web Store.
+La versión actual es `0.1.2`. Compilar o generar un ZIP no publica una versión ni una ficha en Chrome Web Store.
 
 ## Escribir y leer notas
 

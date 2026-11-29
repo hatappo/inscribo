@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 — 2026-11-29
 
 ### Added
 
 - Standard Chrome i18n metadata generated from the existing translation catalogs, with English, Spanish, Japanese and Simplified Chinese descriptions and initial toolbar tooltips. In-app language overrides and Latin support remain available.
+
+### Changed
+
+- Simplified the English store description.
 
 ## 0.1.1 — 2026-11-29
 

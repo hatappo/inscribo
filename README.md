@@ -22,10 +22,10 @@ In `chrome://extensions`, enable Developer mode, choose Load unpacked, and selec
 - `npm run dev`: WXT development mode.
 - `npm run check`: lint, type checking, unit tests, and production build.
 - `npm run test:browser`: tests in isolated Chromium profiles.
-- `npm run zip`: create `extension/.output/inscribo-0.1.1-chrome.zip`.
+- `npm run zip`: create `extension/.output/inscribo-0.1.2-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: after building, regenerate cropped tutorial screenshots using disposable Chromium data.
 
-The current version is `0.1.1`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
+The current version is `0.1.2`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
 
 ## Write and read notes
 
