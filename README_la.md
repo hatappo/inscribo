@@ -22,10 +22,10 @@ In `chrome://extensions` modum programmatoris activa, elige Load unpacked, deind
 - `npm run dev`: modus progressionis WXT.
 - `npm run check`: inspectio codicis, typorum et probationum singularium, tum aedificatio ad usum.
 - `npm run test:browser`: probationes in profilis Chromium separatis.
-- `npm run zip`: creat `extension/.output/inscribo-0.1.1-chrome.zip`.
+- `npm run zip`: creat `extension/.output/inscribo-0.1.2-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: post compilationem imagines ducis resectas cum datis temporariis Chromium regenerat.
 
-Versio praesens est `0.1.1`. Aedificatio vel creatio ZIP neque versionem neque extensionem in Chrome Web Store publicat.
+Versio praesens est `0.1.2`. Aedificatio vel creatio ZIP neque versionem neque extensionem in Chrome Web Store publicat.
 
 ## Notas scribere et legere
 
@@ -66,6 +66,8 @@ Quaestio celatur si in ambitu All/This page nulla nota est. Si quaestio in ambit
 ## Optiones
 
 Facies, indices contextuales et pyxides paginae linguas Anglicam, Hispanicam, Iaponicam, Latinam et Sinicam simpliciorem sustinent. **Automatica** ordinem linguarum navigatri sequitur; si nulla congruit, Anglica adhibetur. Varietates regionales Sinicae nunc Sinicam simpliciorem adhibent. Electio manualis praevalet. Ordo codicum stabilis est: en, es, ja, la, zh.
+
+Descriptio extensionis et titulus initialis globuli linguam faciei Chrome sequuntur per catalogos ordinarios `_locales` (en, es, ja, zh_CN; Anglica subsidiaria). Hi in aedificatione ex eisdem versionibus in `extension/locales/*.js` generantur; fasciculos generatos ne emendes. Electio linguae intra applicationem separata est. Latina intra applicationem manet, quamquam Chrome eam ut linguam extensionis non sustinet.
 
 **Icon notarum** imagines PNG, JPEG vel WebP sine motu accipit, ad 5 MB et 4096 puncta in utroque latere. Instrumenta navigatri imaginem in PNG 128 × 128, non maiorem quam 100 KB, convertunt; proportiones servantur et margines pellucidi adduntur. SVG et imagines animatae non sustinentur. Sola imago conversa localiter servatur: neque mittitur neque in paginis signatis ponitur neque inter instrumenta synchronizatur. Extensione remota deletur. Praevisio magnitudinem veri signi habet. **Restitue iconem pristinam** paginas apertas quoque renovat.
 

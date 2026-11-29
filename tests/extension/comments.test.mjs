@@ -1175,7 +1175,11 @@ test('Tag suggestions support Escape, keyboard selection, IME, no matches and ch
   await panel.locator('.comment-row').waitFor();
   const input=panel.getByRole('combobox',{name:'ノートを検索',exact:true});
   await input.fill('#');
-  await input.press('ArrowDown');await input.press('Enter');
+  await panel.getByRole('option').filter({hasText:'#alpha'}).waitFor();
+  await input.press('ArrowDown');
+  // A delayed selection event from filling the input must not reset the keyboard choice.
+  await input.dispatchEvent('select');
+  await input.press('Enter');
   await panel.getByRole('button',{name:'タグを解除 #beta',exact:true}).waitFor();
   await input.fill('#absent');
   await panel.getByText('一致するタグがありません。',{exact:true}).waitFor();

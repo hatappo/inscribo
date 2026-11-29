@@ -22,10 +22,10 @@ npm run build
 - `npm run dev`：WXT 开发模式。
 - `npm run check`：代码检查、类型检查、单元测试和生产构建。
 - `npm run test:browser`：在隔离的 Chromium 配置文件中运行测试。
-- `npm run zip`：生成 `extension/.output/inscribo-0.1.1-chrome.zip`。
+- `npm run zip`：生成 `extension/.output/inscribo-0.1.2-chrome.zip`。
 - `node scripts/capture-tutorial.mjs`：构建后使用临时Chromium数据重新生成裁剪后的教程截图。
 
-当前版本为 `0.1.1`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
+当前版本为 `0.1.2`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
 
 ## 编写与阅读笔记
 
@@ -66,6 +66,8 @@ All/This page 范围内没有笔记时隐藏搜索框。如果范围内有笔记
 ## 设置
 
 界面、右键菜单和页面操作支持英语、西班牙语、日语、拉丁语和简体中文。“自动”遵循浏览器的语言优先级；没有支持的语言时使用英语。目前中文的地区变体也使用简体中文。手动选择优先。语言选项按照代码 en、es、ja、la、zh 排序。
+
+Chrome 中的扩展说明和初始工具提示通过标准 `_locales` 目录遵循 Chrome 的界面语言（en、es、ja、zh_CN，默认英语）。构建时从同一份 `extension/locales/*.js` 翻译生成，请勿直接编辑生成文件。应用内的语言选择独立生效。Chrome 不支持拉丁语扩展语言，但应用内仍可选择拉丁语。
 
 “笔记图标”支持静态 PNG、JPEG 和 WebP，最大 5 MB，宽高均不超过 4096 像素。浏览器 API 将其转换为 128 × 128 的 PNG，最大 100 KB，保持比例并添加透明留白。不支持 SVG 或动画图片。仅在本地保存转换后的图片，不上传、不写入书签、不跨设备同步；卸载时会删除。预览使用实际标记大小。“恢复默认图标”也会更新已打开的页面。
 

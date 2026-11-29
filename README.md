@@ -22,10 +22,10 @@ In `chrome://extensions`, enable Developer mode, choose Load unpacked, and selec
 - `npm run dev`: WXT development mode.
 - `npm run check`: lint, type checking, unit tests, and production build.
 - `npm run test:browser`: tests in isolated Chromium profiles.
-- `npm run zip`: create `extension/.output/inscribo-0.1.1-chrome.zip`.
+- `npm run zip`: create `extension/.output/inscribo-0.1.2-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: after building, regenerate cropped tutorial screenshots using disposable Chromium data.
 
-The current version is `0.1.1`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
+The current version is `0.1.2`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
 
 ## Write and read notes
 
@@ -66,6 +66,8 @@ Search is hidden when the selected All/This page scope contains no notes. A zero
 ## Settings
 
 The interface, context menus, and page controls support English, Spanish, Japanese, Latin, and Simplified Chinese. **Automatic** follows the browser's ordered language preferences, falling back to English. Chinese regional variants currently use Simplified Chinese. Manual selection takes precedence. Options use stable language-code order: en, es, ja, la, zh.
+
+Chrome's extension description and initial toolbar tooltip follow Chrome's UI language through standard `_locales` catalogs (en, es, ja, zh_CN; English fallback). They are generated from the same `extension/locales/*.js` translations during build; do not edit the generated files. The in-app language picker is independent. Latin remains available in the app because Chrome does not support it as an extension locale.
 
 **Note icon** accepts static PNG, JPEG, or WebP, up to 5 MB and 4096 pixels per side. Browser APIs convert it to a 128 × 128 PNG, at most 100 KB, preserving proportions with transparent padding. SVG and animated images are unsupported. Only the converted image is stored locally, without uploads or bookmark storage; it is not synced and is removed on uninstall. The preview uses the actual marker size. **Restore default icon** also updates open pages.
 

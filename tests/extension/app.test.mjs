@@ -1,3 +1,4 @@
+import {createChromeCatalogs} from '../../scripts/chrome-locales.mjs';
 import {chooseLanguage, openLanguageMenu} from './language-picker.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
@@ -21,7 +22,14 @@ async function openPanel(t,locale='en-US') {
 test('The packaged extension is standalone, with optional bookmark permission and no frames',()=>{
   assert.equal(readFileSync(path.join(output,'LICENSE'),'utf8'),readFileSync('LICENSE','utf8'));
   const manifest=JSON.parse(readFileSync(path.join(output,'manifest.json'),'utf8'));
-  assert.equal(manifest.name,'Inscribo');assert.equal(manifest.version,JSON.parse(readFileSync('package.json','utf8')).version);
+  assert.equal(manifest.name,'__MSG_extensionName__');
+  assert.equal(manifest.default_locale,'en');
+  assert.equal(manifest.description,'__MSG_extensionDescription__');
+  assert.equal(manifest.action.default_title,'__MSG_openExtension__');
+  for(const [locale,messages] of Object.entries(createChromeCatalogs())) {
+    assert.deepEqual(JSON.parse(readFileSync(path.join(output,'_locales',locale,'messages.json'),'utf8')),messages);
+  }
+  assert.equal(manifest.version,JSON.parse(readFileSync('package.json','utf8')).version);
   assert.deepEqual(manifest.permissions.toSorted(),['activeTab','contextMenus','favicon','scripting','sidePanel','storage']);
   assert.deepEqual(manifest.optional_permissions,['bookmarks']);assert.deepEqual(manifest.host_permissions,['http://*/*','https://*/*']);
   assert.equal(manifest.content_scripts,undefined);assert.match(manifest.content_security_policy.extension_pages,/frame-src 'none'/);
@@ -139,4 +147,33 @@ test('Language menu supports keyboard selection, Escape and blackout without lea
   await openLanguageMenu(page);await menu.waitFor();
   await page.evaluate(()=>chrome.storage.session.set({privacyMode:true}));
   await page.locator('.panel-body').waitFor({state:'hidden'});assert.equal(await menu.isVisible(),false);
+});
+
+
+test('Chrome resolves manifest messages independently of the in-app language override', {timeout:30000}, async t=>{
+  const {page}=await openPanel(t);
+  const native=await page.evaluate(()=>({
+    manifest:chrome.runtime.getManifest(),
+    name:chrome.i18n.getMessage('extensionName'),
+    description:chrome.i18n.getMessage('extensionDescription'),
+    title:chrome.i18n.getMessage('openExtension'),
+  }));
+  const catalogs=createChromeCatalogs();
+  // Playwright emulates the page locale, while Chrome loads extension catalogs
+  // using its own UI locale (the host language on macOS). Compare native APIs.
+  const messages=Object.values(catalogs).find(catalog=>catalog.extensionDescription.message===native.description);
+  assert.ok(messages,'Chrome must load one of the generated catalogs');
+  assert.equal(native.manifest.name,messages.extensionName.message);
+  assert.equal(native.manifest.description,messages.extensionDescription.message);
+  assert.equal(native.manifest.action.default_title,messages.openExtension.message);
+  assert.equal(native.name,messages.extensionName.message);
+  assert.equal(native.description,messages.extensionDescription.message);
+  assert.equal(native.title,messages.openExtension.message);
+  await page.locator('#settings-toggle').click();
+  await chooseLanguage(page,'la');
+  await page.getByRole('heading',{name:'Optiones',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>chrome.runtime.getManifest().description),native.description);
+  await chooseLanguage(page,'ja');
+  await page.getByRole('heading',{name:'設定',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>chrome.i18n.getMessage('openExtension')),native.title);
 });

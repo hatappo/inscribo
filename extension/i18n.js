@@ -1,22 +1,8 @@
-import en from './locales/en.js';
-import ja from './locales/ja.js';
-import es from './locales/es.js';
-import zh from './locales/zh.js';
-import la from './locales/la.js';
+import {languageOptions, translations} from './locales/index.js';
+export {languageOptions, translations} from './locales/index.js';
+/** @typedef {import('./locales/index.js').Language} Language */
+/** @typedef {import('./locales/index.js').LanguagePreference} LanguagePreference */
 
-/** @typedef {'en' | 'ja' | 'es' | 'zh' | 'la'} Language */
-/** @typedef {'auto' | Language} LanguagePreference */
-/** @type {readonly {value: Language, label: string}[]} */
-export const languageOptions = [
-  {value: 'en', label: 'English'},
-  {value: 'es', label: 'Español'},
-  {value: 'ja', label: '日本語'},
-  {value: 'la', label: 'Latina'},
-  {value: 'zh', label: '简体中文'},
-];
-// Message keys retain their identity across UI terminology changes and background errors.
-/** @type {Record<string, Record<string, string>>} */
-export const translations = {en, es, ja, la, zh};
 /** @param {unknown} value @returns {Language | undefined} */
 function supported(value) {
   return languageOptions.find(option => option.value === value)?.value;

@@ -9,10 +9,10 @@ FIND YOUR THOUGHTS AGAIN
 Browse all notes or just the current page in Chrome's side panel. Search note text, stored quotes, and URLs. Add #tags at the end of a note and use tag suggestions to narrow your list.
 
 KEEP CONTROL OF THE VIEW
-Choose hidden, icons only, or full note text. Change the display from the side panel, on-page controls, or the extension's context menu. A badge shows how many notes belong to the current page. Temporarily black out the side panel when you need to hide its contents.
+Choose hidden, icons only, or full note text. Change the display from the side panel, on-page controls, or the extension's context menu. A badge shows how many notes belong to the current page.
 
 YOUR NOTES ARE BOOKMARKS
-Inscribo creates or adopts an inscribo bookmark folder. Note text becomes the bookmark title; a Text Fragment URL identifies the passage. Subfolders are supported. Export Chrome-compatible bookmark HTML or import it with a preview and explicit conflict choices.
+Inscribo creates or adopts an inscribo bookmark folder. Note text becomes the bookmark title; a Text Fragment URL identifies the passage. Export Chrome-compatible bookmark HTML or import it with a preview and explicit conflict choices.
 
 MAKE IT YOURS
 Use a custom image or emoji for note markers. The interface supports English, Spanish, Japanese, Simplified Chinese, and Latin. A short, optional-to-follow onboarding guide helps you try the essentials.

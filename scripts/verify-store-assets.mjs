@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile, readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -30,7 +30,11 @@ for (const [file,dimensions] of Object.entries(expected)) {
 assert.deepEqual(await readFile(path.join(output,'icon-128.png')),await readFile(path.join(root,'extension/.output/chrome-mv3',manifest.icons['128'])));
 const description = await readFile(path.join(root,'store/listing/description.txt'),'utf8');
 assert.ok(description.trim().length>100 && description.length<=16000);
-assert.ok(manifest.description.length<=132);
+// Validate the resolved metadata, not the __MSG_ reference length.
+for (const locale of await readdir(path.join(root,'extension/.output/chrome-mv3/_locales'))) {
+  const messages = JSON.parse(await readFile(path.join(root,'extension/.output/chrome-mv3/_locales',locale,'messages.json'),'utf8'));
+  assert.ok(messages.extensionDescription.message.length<=132,locale+' description exceeds the store limit');
+}
 const disclosures = await readFile(path.join(root,'store/listing/privacy-practices.md'),'utf8');
 for (const permission of [...manifest.permissions,...manifest.optional_permissions,...manifest.host_permissions]) {
   assert.ok(disclosures.includes(permission),'Undocumented permission: '+permission);

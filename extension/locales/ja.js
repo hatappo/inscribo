@@ -1,6 +1,10 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "Inscribo": "Inscribo",
+  "Personal notes on any web page, saved in your Chrome bookmarks.": "ウェブページの好きな場所に自分だけのノートを。Chromeのブックマークに保存します。",
+  "Open Inscribo": "Inscribo を開く",
+
   "A crib and ions": "ベビーベッドとイオン",
   "Corn and an ibis": "トウモロコシとトキ",
   "A rib of sound": "音の肋骨",
