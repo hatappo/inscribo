@@ -103,8 +103,8 @@ To move from the original extension, first use its bookmark-storage version to m
 
 Anchoring handles ordinary rendered HTML text, normalized whitespace, and case-insensitive matching, not every browser Text Fragment rule. Form fields, editable regions, frames, PDFs, canvas, and shadow-root text are unsupported. Short quotes are stored in full; long quotes use leading/trailing terms and context when needed. Indexing is bounded to one million UTF-16 units. Updates are event-driven and debounced, not polled.
 
-## History and license
+## License
 
-Inscribo was extracted from My Portal Extension's page-note feature, preserving commit IDs and authors. Historical tags under `upstream/my-portal-ext/` and old commits describe that application, not Inscribo releases. The current application has no functional dependency on it.
+Originally extracted from My Portal Extension. MIT; see [LICENSE](LICENSE). Third-party icon notices are included in the SVG sources.
 
-MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for retained attribution.
+[Privacy policy (English)](PRIVACY.md) · [Chrome Web Store submission kit (English)](store/README.md)

@@ -103,8 +103,8 @@ Para migrar desde la extensión original, usa primero su versión con almacenami
 
 El anclaje admite texto HTML normal, espacios normalizados y coincidencias sin distinguir mayúsculas; no implementa todas las reglas Text Fragment del navegador. No admite formularios, regiones editables, marcos, PDF, canvas ni texto en Shadow DOM. Las citas cortas se conservan completas; las largas usan términos iniciales/finales y contexto cuando hace falta. El índice se limita a un millón de unidades UTF-16. Las actualizaciones responden a eventos y se agrupan, sin sondeo periódico.
 
-## Historia y licencia
+## Licencia
 
-Inscribo se separó de la función de notas de My Portal Extension conservando los ID y autores de los commits. Las etiquetas históricas `upstream/my-portal-ext/` y los commits antiguos pertenecen a esa aplicación, no a versiones de Inscribo. La aplicación actual no depende funcionalmente de ella.
+Extraído originalmente de My Portal Extension. MIT; consulta [LICENSE](LICENSE). Los avisos de los iconos de terceros están incluidos en los archivos SVG.
 
-MIT. Consulta [LICENSE](LICENSE) y [NOTICE](NOTICE) para las atribuciones conservadas.
+[Política de privacidad (inglés)](PRIVACY.md) · [Material para Chrome Web Store (inglés)](store/README.md)

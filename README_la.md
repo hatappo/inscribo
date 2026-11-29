@@ -103,8 +103,8 @@ Ut ex extensione originali transeas, primum eius versione quae paginas signatas 
 
 Locus notarum in textu HTML ordinario quaeritur, spatiis ordinatis et litteris maiusculis minusculisque aequiparatis; non omnes regulae Text Fragment navigatri institutae sunt. Campi formularum, regiones editabiles, tabulae inclusae, PDF, canvas et textus Shadow DOM non sustinentur. Loci breves integri servantur; longi per verba initialia et finalia cum contextu necessario servantur. Index ad 1 000 000 unitates UTF-16 terminatur. Renovationes eventibus excitantur et coalescunt; interrogatio periodica non fit.
 
-## Historia et licentia
+## Licentia
 
-Inscribo ex facultate notarum paginarum My Portal Extension separatum est, ID mutationum et auctoribus servatis. Tituli historici sub `upstream/my-portal-ext/` et mutationes veteres ad illam applicationem pertinent, non ad versiones Inscribo. Applicatio praesens ab illa ad operandum non pendet.
+Ex My Portal Extension initio separatum. MIT; vide [LICENSE](LICENSE). Attributiones iconum tertiorum in fontibus SVG continentur.
 
-MIT. Vide [LICENSE](LICENSE) et [NOTICE](NOTICE) de attributionibus servatis.
+[De rebus privatis (Anglice)](PRIVACY.md) · [Ad Chrome Web Store edendum (Anglice)](store/README.md)
