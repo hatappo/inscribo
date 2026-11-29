@@ -22,10 +22,10 @@ In `chrome://extensions` modum programmatoris activa, elige Load unpacked, deind
 - `npm run dev`: modus progressionis WXT.
 - `npm run check`: inspectio codicis, typorum et probationum singularium, tum aedificatio ad usum.
 - `npm run test:browser`: probationes in profilis Chromium separatis.
-- `npm run zip`: creat `extension/.output/inscribo-0.1.0-chrome.zip`.
+- `npm run zip`: creat `extension/.output/inscribo-0.1.1-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: post compilationem imagines ducis resectas cum datis temporariis Chromium regenerat.
 
-Versio praesens est `0.1.0`. Aedificatio vel creatio ZIP neque versionem neque extensionem in Chrome Web Store publicat.
+Versio praesens est `0.1.1`. Aedificatio vel creatio ZIP neque versionem neque extensionem in Chrome Web Store publicat.
 
 ## Notas scribere et legere
 
