@@ -17,6 +17,7 @@
 ### Fixed
 
 - Removed the duplicate divider between the saved-note list and onboarding.
+- Included the project license in extension builds and submission ZIPs.
 
 ## 0.1.0 — 2026-11-29
 
