@@ -22,10 +22,10 @@ npm run build
 - `npm run dev`：WXTの開発モード。
 - `npm run check`：リンター、型チェック、単体テスト、本番ビルド。
 - `npm run test:browser`：隔離したChromiumプロファイルでのテスト。
-- `npm run zip`：`extension/.output/inscribo-0.1.0-chrome.zip` を生成。
+- `npm run zip`：`extension/.output/inscribo-0.1.1-chrome.zip` を生成。
 - `node scripts/capture-tutorial.mjs`: ビルド後、使い捨てのChromiumデータで必要範囲に切り出したチュートリアル画像を再生成します。
 
-現在のバージョンは `0.1.0` です。ビルドやZIP生成だけではリリースやChromeウェブストアへの公開は行われません。
+現在のバージョンは `0.1.1` です。ビルドやZIP生成だけではリリースやChromeウェブストアへの公開は行われません。
 
 ## ノートを書く・読む
 
@@ -103,8 +103,8 @@ Chromeからブックマークの編集日時は取得できないため、一�
 
 位置の特定は通常のHTML本文、空白の正規化、大文字小文字を区別しない照合に対応しますが、ブラウザのText Fragment仕様すべてを実装したものではありません。フォーム、編集可能領域、フレーム、PDF、canvas、Shadow DOM内の文章は対象外です。短い引用は全文、長い引用は先頭・末尾と必要な文脈を保持します。解析対象はUTF-16で100万単位までです。更新はイベント駆動でまとめて処理し、ポーリングしません。
 
-## 履歴とライセンス
+## ライセンス
 
-My Portal Extensionのページノート機能から独立し、コミットIDと作者を含む履歴を引き継ぎました。`upstream/my-portal-ext/` 配下の古いタグや過去コミットは元アプリのもので、Inscriboのリリースではありません。現在のアプリに機能上の依存関係はありません。
+My Portal Extensionから独立したプロジェクトです。MITライセンス（[LICENSE](LICENSE)）。第三者のアイコンの帰属情報は各SVGに含まれています。
 
-MIT。帰属情報は [LICENSE](LICENSE) と [NOTICE](NOTICE) を参照してください。
+[プライバシーポリシー（英語）](PRIVACY.md) · [Chrome Web Store 公開準備（英語）](store/README.md)

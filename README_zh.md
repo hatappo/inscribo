@@ -22,10 +22,10 @@ npm run build
 - `npm run dev`：WXT 开发模式。
 - `npm run check`：代码检查、类型检查、单元测试和生产构建。
 - `npm run test:browser`：在隔离的 Chromium 配置文件中运行测试。
-- `npm run zip`：生成 `extension/.output/inscribo-0.1.0-chrome.zip`。
+- `npm run zip`：生成 `extension/.output/inscribo-0.1.1-chrome.zip`。
 - `node scripts/capture-tutorial.mjs`：构建后使用临时Chromium数据重新生成裁剪后的教程截图。
 
-当前版本为 `0.1.0`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
+当前版本为 `0.1.1`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
 
 ## 编写与阅读笔记
 
@@ -103,8 +103,8 @@ Chrome 不提供书签编辑时间，列表按创建时间排序。在 Chrome �
 
 定位支持普通 HTML 正文、空白规范化及不区分大小写的匹配，但没有实现浏览器 Text Fragment 的全部规则。不支持表单、可编辑区域、框架、PDF、canvas 或 Shadow DOM 内的文字。短引用完整保存，长引用使用开头和结尾文字，必要时附加上下文。索引上限为一百万个 UTF-16 单位。更新由事件触发并合并处理，不进行轮询。
 
-## 历史与许可
+## 许可
 
-Inscribo 从 My Portal Extension 的页面笔记功能中独立，保留了提交 ID 和作者。`upstream/my-portal-ext/` 下的历史标签及旧提交属于原应用，不是 Inscribo 的版本。当前应用没有对原应用的功能依赖。
+本项目最初从 My Portal Extension 独立而来。采用 MIT 许可，见 [LICENSE](LICENSE)。第三方图标的归属声明保留在各 SVG 文件中。
 
-MIT。保留的归属信息请参阅 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
+[隐私政策（英语）](PRIVACY.md) · [Chrome Web Store 发布资料（英语）](store/README.md)

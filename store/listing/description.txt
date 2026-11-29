@@ -1,0 +1,25 @@
+Leave a note exactly where a thought begins.
+
+Inscribo adds personal notes to passages on web pages and saves them as ordinary Chrome bookmarks. Your notes stay connected to the text that inspired them, without a separate account or note-taking service.
+
+WRITE IN THE MARGINS
+Select a passage, right-click, and choose Add note. Write and edit directly on the page. Return later to see the note beside its original passage, when that text can still be located.
+
+FIND YOUR THOUGHTS AGAIN
+Browse all notes or just the current page in Chrome's side panel. Search note text, stored quotes, and URLs. Add #tags at the end of a note and use tag suggestions to narrow your list.
+
+KEEP CONTROL OF THE VIEW
+Choose hidden, icons only, or full note text. Change the display from the side panel, on-page controls, or the extension's context menu. A badge shows how many notes belong to the current page. Temporarily black out the side panel when you need to hide its contents.
+
+YOUR NOTES ARE BOOKMARKS
+Inscribo creates or adopts an inscribo bookmark folder. Note text becomes the bookmark title; a Text Fragment URL identifies the passage. Subfolders are supported. Export Chrome-compatible bookmark HTML or import it with a preview and explicit conflict choices.
+
+MAKE IT YOURS
+Use a custom image or emoji for note markers. The interface supports English, Spanish, Japanese, Simplified Chinese, and Latin. A short, optional-to-follow onboarding guide helps you try the essentials.
+
+PRIVACY AND PERMISSIONS
+No Inscribo account, developer backend, advertising, or analytics. Page matching, search, and file conversion run locally. Site access allows saved notes to reappear on supported web pages; bookmark access is requested when you initialize storage. If Chrome syncs your bookmarks, your notes may sync too. Notes are not an encrypted vault, and page scripts may be able to read notes displayed on that page.
+
+Works on regular HTTP/HTTPS HTML pages. Browser-internal pages, PDFs, embedded frames, and some restricted pages are not supported. Text changes can prevent a saved passage from being located; the bookmark remains available. Uninstalling the extension does not delete your bookmarks or exported files.
+
+Open source: https://github.com/hatappo/inscribo

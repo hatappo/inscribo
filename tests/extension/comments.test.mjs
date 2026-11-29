@@ -1422,10 +1422,12 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
   assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialSettingsOpened'))).tutorialSettingsOpened,undefined);
   await panel.locator('#initialize-notes').click();
   await step().getByRole('heading',{name:'Open your first note',exact:true}).waitFor();
-  assert.match((await storedBookmarks(panel))[0].title, /click a note icon on the web page/);
+  assert.equal((await storedBookmarks(panel))[0].title, 'Welcome to Inscribo!  This example note is saved as a bookmark. Edit or delete it to make it your own.  Have a GitHub account? A star would be appreciated.  #example');
   assert.match((await storedBookmarks(panel))[0].title, /star would be appreciated/);
   assert.ok(await panel.locator('.control-example img').evaluate(img=>img.complete && img.naturalWidth>0));
   assert.equal(await panel.locator('#notes-heading').count(),1);
+  assert.equal(await panel.locator('.comment-list li:last-child').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
+  assert.equal(await panel.locator('.onboarding').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
   assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialNoteCreated'))).tutorialNoteCreated,undefined);
   await panel.waitForFunction(()=>!document.querySelector('.onboarding button')?.disabled);
   await panel.mouse.move(0,0);
@@ -2057,25 +2059,45 @@ test('Inline input restores its caret after a settings redraw and keeps keyboard
 });
 
 
-test('Footer wordmark reveals a cat after a deliberate hover, restores on leave and respects reduced motion', {timeout:20000},async t=>{
+test('Footer wordmark advances once per hover with localized glosses, stable layout and reduced-motion support', {timeout:50000},async t=>{
   const {panel}=await setup(t);await panel.setViewportSize({width:320,height:800});
   await panel.emulateMedia({reducedMotion:'no-preference'});
-  const brand=panel.getByRole('img',{name:'Inscribo',exact:true}),cat=brand.locator('.cat'),suffix=brand.locator('.suffix');
+  const brand=panel.getByRole('img',{name:'Inscribo',exact:true}),word=brand.locator('.word'),gloss=panel.locator('.anagram-tooltip');
   const footer=await panel.locator('.extension-footer').boundingBox(),before=await brand.boundingBox();
   await brand.hover();await panel.waitForTimeout(250);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');
-  assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
-  await panel.mouse.move(0,0);await panel.waitForTimeout(800);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0','A passing pointer must not start the effect later');
-  await brand.hover();await panel.waitForFunction(()=>getComputedStyle(document.querySelector('.brand .cat')).opacity==='1');
-  await brand.evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).map(animation=>animation.finished));});
-  assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'0');
-  assert.deepEqual(await brand.boundingBox(),before);assert.deepEqual(await panel.locator('.extension-footer').boundingBox(),footer);
-  await panel.locator('.extension-footer').screenshot({path:'/tmp/inscribo-cat-footer.png'});
-  await panel.mouse.move(0,0);await panel.waitForTimeout(600);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
-  await panel.emulateMedia({reducedMotion:'reduce'});await brand.hover();await panel.waitForTimeout(1700);
-  assert.equal(await cat.evaluate(el=>getComputedStyle(el).opacity),'0');assert.equal(await suffix.evaluate(el=>getComputedStyle(el).opacity),'1');
+  assert.equal(await word.getAttribute('data-word'),'Inscribo');assert.equal(await gloss.count(),0);
+  await panel.mouse.move(0,0);await panel.waitForTimeout(900);
+  assert.equal(await word.getAttribute('data-word'),'Inscribo','A passing pointer must not advance the sequence');
+  const phrases=[['coIn ribs','A coin and ribs'],['Icon ribs','An icon and ribs'],['born Icis','Icis is born (an invented name)'],['Boric Sin','Sin of boric acid'],['bIn coirs','A bin and coconut fibres'],['crib ions','A crib and ions'],['corn ibis','Corn and an ibis'],['sonic rib','A rib of sound'],['bicornis','Two-horned (Latin)'],['coIn ribs','A coin and ribs']];
+  for(const [index,[phrase,meaning]] of phrases.entries()) {
+    await brand.hover();
+    await panel.waitForFunction(phrase=>document.querySelector('.brand .word')?.getAttribute('data-word')===phrase,phrase);
+    const letters=await word.locator('.letter').evaluateAll(elements=>elements.map(el=>(el.classList.contains('word-start')?' ':'')+el.textContent).join(''));
+    assert.equal(letters,phrase);
+    assert.equal(letters.replaceAll(' ','').toLowerCase().split('').sort().join(''),'bciinors');
+    await gloss.getByText(meaning,{exact:true}).waitFor();
+    assert.equal(await gloss.getAttribute('role'),'tooltip');
+    assert.equal(await gloss.innerText(),meaning);
+    assert.deepEqual(await gloss.evaluate(el=>{const style=getComputedStyle(el);return [style.borderLeftWidth,style.borderRightWidth];}),['1px','1px']);
+    assert.equal(await brand.getAttribute('aria-describedby'),await gloss.getAttribute('id'));
+    const bounds=await gloss.boundingBox();assert.ok(bounds.x>=0 && bounds.x+bounds.width<=320 && bounds.y>=0);
+    assert.deepEqual(await brand.boundingBox(),before);assert.deepEqual(await panel.locator('.extension-footer').boundingBox(),footer);
+    if(index===0) {
+      await panel.waitForTimeout(2800);
+      assert.equal(await word.getAttribute('data-word'),phrase,'Holding a hover must not advance again');
+      await panel.screenshot({path:'/tmp/inscribo-anagram-gloss.png'});
+      await panel.keyboard.press('Escape');await gloss.waitFor({state:'detached'});
+      assert.equal(await word.getAttribute('data-word'),phrase);
+    }
+    await panel.mouse.move(0,0);await panel.waitForTimeout(750);
+    assert.equal(await word.getAttribute('data-word'),'Inscribo');assert.equal(await gloss.count(),0);
+  }
+  await panel.evaluate(()=>chrome.storage.local.set({languagePreference:'ja'}));
+  await brand.hover();await gloss.getByText('アイコンと肋骨',{exact:true}).waitFor();
+  await panel.screenshot({path:'/tmp/inscribo-anagram-gloss-ja.png'});
+  await panel.emulateMedia({reducedMotion:'reduce'});await panel.waitForTimeout(1600);
+  assert.equal(await word.getAttribute('data-word'),'Inscribo');assert.equal(await gloss.count(),0);
+  assert.equal(await brand.evaluate(el=>el.getAnimations({subtree:true}).length),0);
 });
 
 test('Page note layout stays within a narrow viewport and follows scrolling after editing', {timeout:30000}, async t => {

@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const output = path.join(root,'store/.output');
+const manifest = JSON.parse(await readFile(path.join(root,'extension/.output/chrome-mv3/manifest.json'),'utf8'));
+const metadata = JSON.parse(await readFile(path.join(output,'metadata.json'),'utf8'));
+const expected = {
+  'icon-128.png':[128,128],
+  'screenshots/01-annotate.png':[1280,800],
+  'screenshots/02-search.png':[1280,800],
+  'screenshots/03-bookmarks.png':[1280,800],
+  'promotional/small-440x280.png':[440,280],
+  'promotional/marquee-1400x560.png':[1400,560],
+};
+assert.equal(metadata.version,manifest.version,'Rebuild assets for the current extension version.');
+assert.equal(metadata.images.length,Object.keys(expected).length);
+for (const [file,dimensions] of Object.entries(expected)) {
+  const buffer = await readFile(path.join(output,file));
+  assert.equal(buffer.subarray(0,8).toString('hex'),'89504e470d0a1a0a',file+' must be PNG');
+  assert.deepEqual([buffer.readUInt32BE(16),buffer.readUInt32BE(20)],dimensions,file);
+  assert.equal(buffer[24],8,file+' must use 8-bit color channels');
+  assert.equal(buffer[25],file==='icon-128.png' ? 6 : 2,file+' must use RGBA for the icon, RGB for listing artwork');
+  const record = metadata.images.find(image=>image.file===file);
+  assert.ok(record,'Missing metadata for '+file);
+  assert.equal(record.sha256,createHash('sha256').update(buffer).digest('hex'),file+' changed after generation');
+}
+assert.deepEqual(await readFile(path.join(output,'icon-128.png')),await readFile(path.join(root,'extension/.output/chrome-mv3',manifest.icons['128'])));
+const description = await readFile(path.join(root,'store/listing/description.txt'),'utf8');
+assert.ok(description.trim().length>100 && description.length<=16000);
+assert.ok(manifest.description.length<=132);
+const disclosures = await readFile(path.join(root,'store/listing/privacy-practices.md'),'utf8');
+for (const permission of [...manifest.permissions,...manifest.optional_permissions,...manifest.host_permissions]) {
+  assert.ok(disclosures.includes(permission),'Undocumented permission: '+permission);
+}
+console.log('Verified six PNG dimensions/color formats/hashes, manifest icon, copy limits, version and permission coverage.');

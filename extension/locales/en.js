@@ -1,6 +1,15 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "A crib and ions": "A crib and ions",
+  "Corn and an ibis": "Corn and an ibis",
+  "A rib of sound": "A rib of sound",
+  "Two-horned (Latin)": "Two-horned (Latin)",
+  "A coin and ribs": "A coin and ribs",
+  "An icon and ribs": "An icon and ribs",
+  "Icis is born (an invented name)": "Icis is born (an invented name)",
+  "Sin of boric acid": "Sin of boric acid",
+  "A bin and coconut fibres": "A bin and coconut fibres",
   "Page": "This page",
   "Open a web page.": "Open a web page.",
   "Refresh": "Refresh",
@@ -53,7 +62,7 @@ const messages = {
   "Extension icon menu (illustration)": "Extension icon menu (illustration)",
   "Change your note icon in settings, or open the bookmark folder to rename or move it in Chrome.": "Change your note icon in settings, or open the bookmark folder to rename or move it in Chrome.",
   "Open settings": "Open settings",
-  "Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example",
+  "Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example",
   "Getting started": "Getting started",
   "Open your first note": "Open your first note",
   "Create your first note": "Create your first note",

@@ -261,7 +261,7 @@
 <style>
   #page-comments{flex:1;min-height:0}
 
-  .comment-list{list-style:none;padding:0;margin:8px 0}.comment-list li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--color-surface-200-800)}
+  .comment-list{list-style:none;padding:0;margin:8px 0}.comment-list li{display:flex;align-items:center;gap:4px}.comment-list li:not(:last-child){border-bottom:1px solid var(--color-surface-200-800)}
   .comment-row{flex:1;min-width:0;text-align:left;width:100%;display:grid;gap:5px;padding:12px 8px;border-radius:6px}.comment-row:hover{background:var(--color-surface-100-900)}
   .comment-origin{display:flex;align-items:center;gap:6px;min-height:16px;font-size:10px;color:var(--color-surface-600-400)}.comment-excerpt,.comment-preview{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.comment-excerpt{font-size:12px;font-weight:600}.comment-preview{font-size:12px;color:var(--color-surface-600-400)}
   .note-tags{display:flex;flex-wrap:wrap;gap:4px}.note-tag{max-width:100%;font-size:11px;line-height:1.4;padding:2px 6px;border-radius:4px;white-space:normal;overflow-wrap:anywhere}

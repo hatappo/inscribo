@@ -19,6 +19,7 @@ async function openPanel(t,locale='en-US') {
   return {page,context,requests,worker};
 }
 test('The packaged extension is standalone, with optional bookmark permission and no frames',()=>{
+  assert.equal(readFileSync(path.join(output,'LICENSE'),'utf8'),readFileSync('LICENSE','utf8'));
   const manifest=JSON.parse(readFileSync(path.join(output,'manifest.json'),'utf8'));
   assert.equal(manifest.name,'Inscribo');assert.equal(manifest.version,JSON.parse(readFileSync('package.json','utf8')).version);
   assert.deepEqual(manifest.permissions.toSorted(),['activeTab','contextMenus','favicon','scripting','sidePanel','storage']);

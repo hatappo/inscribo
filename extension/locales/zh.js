@@ -1,6 +1,15 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "A crib and ions": "婴儿床与离子",
+  "Corn and an ibis": "玉米与朱鹭",
+  "A rib of sound": "声音的肋骨",
+  "Two-horned (Latin)": "有两只角的（拉丁语）",
+  "A coin and ribs": "硬币与肋骨",
+  "An icon and ribs": "图标与肋骨",
+  "Icis is born (an invented name)": "Icis诞生了（虚构的名字）",
+  "Sin of boric acid": "硼酸之罪",
+  "A bin and coconut fibres": "垃圾桶与椰壳纤维",
   "Page": "此页面",
   "Open a web page.": "请打开网页。",
   "Refresh": "刷新",
@@ -53,7 +62,7 @@ const messages = {
   "Extension icon menu (illustration)": "扩展图标右键菜单（示意图）",
   "Change your note icon in settings, or open the bookmark folder to rename or move it in Chrome.": "在设置中更改笔记图标，或打开书签文件夹，在 Chrome 中重命名或移动它。",
   "Open settings": "打开设置",
-  "Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "欢迎使用 Inscribo！\n在仅显示图标模式下，点击网页上的笔记图标，即可显示或隐藏该笔记的正文。\n这条示例笔记以书签形式保存。你可以随意编辑或删除。\n如果你有 GitHub 账号，欢迎点个 Star 支持。\n#example",
+  "Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "欢迎使用 Inscribo！\n这条示例笔记以书签形式保存。你可以随意编辑或删除。\n如果你有 GitHub 账号，欢迎点个 Star 支持。\n#example",
   "Getting started": "开始使用",
   "Open your first note": "打开第一条笔记",
   "Create your first note": "创建第一条笔记",

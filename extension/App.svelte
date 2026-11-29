@@ -121,7 +121,7 @@
 </AppBar>
 {#snippet footerContents()}
   <AppBar.Toolbar class="footer-toolbar">
-    <AppBar.Headline class="footer-content"><BrandMark /></AppBar.Headline>
+    <AppBar.Headline class="footer-content"><BrandMark {t} {concealed} /></AppBar.Headline>
     <AppBar.Trail class="footer-actions">
       <CommentVisibility {t} {concealed} ontutorialwarning={() => tutorial.warn()} />
       <Hint text={privacyLabel} disabled={!privacyReady} triggerId="privacy-toggle">

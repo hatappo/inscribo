@@ -204,7 +204,7 @@ export function setupCommentBackground() {
         const action = async () => {
           if (message.operation === 'setup-storage' || message.operation === 'initialize-storage') {
             if (message.choice !== undefined && typeof message.choice !== 'string') throw new Error('Invalid comment.');
-            const example = message.operation === 'initialize-storage' ? exampleNote(browser.runtime.getManifest().homepage_url, i18n.t("Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example", await language())) : undefined;
+            const example = message.operation === 'initialize-storage' ? exampleNote(browser.runtime.getManifest().homepage_url, i18n.t("Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example", await language())) : undefined;
             const result = await store.setup(message.choice, example);
             if (!result.choices.length) await store.migrate();
             return result;

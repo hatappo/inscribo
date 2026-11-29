@@ -31,6 +31,7 @@ export default defineConfig({
   },
   hooks: {
     'build:publicAssets'(wxt, files) {
+      files.push({absoluteSrc: fileURLToPath(new URL('../LICENSE', import.meta.url)), relativeDest: 'LICENSE'});
       const directory = path.join(wxt.config.wxtDir, 'icons');
       // Run the Node-only artwork generator outside Vite's config bundle.
       execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build-extension-icons.mjs', import.meta.url)), directory]);

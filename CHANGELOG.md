@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.1 — 2026-11-29
+
+### Added
+
+- A Chrome Web Store submission kit with reproducible screenshots, promotional images, listing copy, permission explanations and reviewer instructions.
+- An English privacy policy covering local processing, bookmark synchronization, on-page visibility and data retention.
+- Nine wordmark anagrams with localized meanings in subtle tooltips. Each deliberate hover advances once; leaving restores Inscribo, with reduced-motion support.
+
+### Changed
+
+- Removed redundant display instructions from newly created example notes and refreshed the tutorial screenshot.
+- Simplified README provenance across all languages and removed the duplicate NOTICE file while retaining license and SVG attribution notices.
+- Added transparent padding to the 128px extension/store icon.
+
+### Fixed
+
+- Removed the duplicate divider between the saved-note list and onboarding.
+- Included the project license in extension builds and submission ZIPs.
+
 ## 0.1.0 — 2026-11-29
 
 Initial standalone Inscribo release. GitHub provides an installable development

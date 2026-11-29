@@ -1,6 +1,15 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "A crib and ions": "ベビーベッドとイオン",
+  "Corn and an ibis": "トウモロコシとトキ",
+  "A rib of sound": "音の肋骨",
+  "Two-horned (Latin)": "二本の角を持つ（ラテン語）",
+  "A coin and ribs": "コインと肋骨",
+  "An icon and ribs": "アイコンと肋骨",
+  "Icis is born (an invented name)": "生まれたIcis（架空の名前）",
+  "Sin of boric acid": "ホウ酸の罪",
+  "A bin and coconut fibres": "ゴミ箱とココヤシ繊維",
   "Page": "このページ",
   "Open a web page.": "ウェブページを開いてください。",
   "Refresh": "リフレッシュ",
@@ -53,7 +62,7 @@ const messages = {
   "Extension icon menu (illustration)": "拡張アイコンの右クリックメニュー（図解）",
   "Change your note icon in settings, or open the bookmark folder to rename or move it in Chrome.": "設定でノートアイコンを変えたり、保存フォルダをChromeで開いて名前や場所を変更できます。",
   "Open settings": "設定を開く",
-  "Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "Inscribo へようこそ！\nアイコンのみ表示のときは、ページ上のノートアイコンをクリックすると、そのノートの本文を表示・非表示に切り替えられます。\nこのサンプルノートもブックマークとして保存されています。自由に編集・削除できます。\nGitHubアカウントをお持ちでしたら、よろしければStarで応援してください。\n#example",
+  "Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "Inscribo へようこそ！\nこのサンプルノートもブックマークとして保存されています。自由に編集・削除できます。\nGitHubアカウントをお持ちでしたら、よろしければStarで応援してください。\n#example",
   "Getting started": "はじめに",
   "Open your first note": "初めてのノートを開く",
   "Create your first note": "初めてのノートを作る",
