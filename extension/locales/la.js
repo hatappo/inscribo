@@ -1,6 +1,15 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "A crib and ions": "Cunae et iones",
+  "Corn and an ibis": "Frumentum et ibis",
+  "A rib of sound": "Costa soni",
+  "Two-horned (Latin)": "Duo cornua habens (Latine)",
+  "A coin and ribs": "Nummus et costae",
+  "An icon and ribs": "Icon et costae",
+  "Icis is born (an invented name)": "Icis nascitur (nomen fictum)",
+  "Sin of boric acid": "Peccatum acidi borici",
+  "A bin and coconut fibres": "Corbis et fibrae nucis Indicae",
   "Page": "Haec pagina",
   "Open a web page.": "Paginam interretialem aperi.",
   "Refresh": "Renovare",
@@ -53,7 +62,7 @@ const messages = {
   "Extension icon menu (illustration)": "Index iconis extensionis (schema)",
   "Change your note icon in settings, or open the bookmark folder to rename or move it in Chrome.": "In optionibus iconem notae muta, vel loculum notarum librariarum aperi ut nomen aut locum in Chrome mutes.",
   "Open settings": "Optiones aperi",
-  "Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "Salve in Inscribo!\nCum sola signa ostenduntur, iconem notae in pagina preme ut illius notae textum monstres vel celes.\nHaec nota exempli causa ut nota libraria servatur. Eam pro arbitrio tuo muta vel dele.\nRationem GitHub habes? Stella grata erit.\n#example",
+  "Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "Salve in Inscribo!\nHaec nota exempli causa ut nota libraria servatur. Eam pro arbitrio tuo muta vel dele.\nRationem GitHub habes? Stella grata erit.\n#example",
   "Getting started": "Primi gradus",
   "Open your first note": "Primam notam aperi",
   "Create your first note": "Primam notam crea",

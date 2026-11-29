@@ -1,24 +1,114 @@
-<span class="brand" role="img" aria-label="Inscribo">
-  <span class="word" aria-hidden="true"><span class="initial">I</span><span class="suffix">nscribo</span></span>
-  <span class="animal" aria-hidden="true">
-    <span class="ear">i</span>
-    <span class="face"><span>(</span><span class="eye">·</span><span class="muzzle">o</span><span class="eye">·</span><span>)</span></span>
+<script lang="ts">
+  import {onMount} from 'svelte';
+  import type {HTMLAttributes} from 'svelte/elements';
+  import {flip} from 'svelte/animate';
+  import {cubicOut} from 'svelte/easing';
+  import {Tooltip} from '@skeletonlabs/skeleton-svelte';
+
+  let {t, concealed = false}: {t: (key: string) => string; concealed?: boolean} = $props();
+
+  const words = ['Inscribo', 'coIn ribs', 'Icon ribs', 'born Icis', 'Boric Sin', 'bIn coirs', 'crib ions', 'corn ibis', 'sonic rib', 'bicornis'] as const;
+  const meanings = ['', 'A coin and ribs', 'An icon and ribs', 'Icis is born (an invented name)', 'Sin of boric acid', 'A bin and coconut fibres', 'A crib and ions', 'Corn and an ibis', 'A rib of sound', 'Two-horned (Latin)'];
+  // Stable letter identities let Svelte move the same eight glyphs between words.
+  const frames = words.map(word => {
+    const remaining = [...words[0]].map((letter, id) => ({letter, id}));
+    let wordStart = false;
+    const glyphs = [...word].flatMap(letter => {
+      if (letter === ' ') { wordStart = true; return []; }
+      const index = remaining.findIndex(item => item.letter.toLowerCase() === letter.toLowerCase());
+      const original = remaining[index];
+      if (!original) throw new Error('Wordmark frames must be anagrams of Inscribo.');
+      remaining.splice(index, 1);
+      const glyph = {id: original.id, letter, wordStart};
+      wordStart = false;
+      return [glyph];
+    });
+    if (remaining.length) throw new Error('Wordmark frames must use every letter of Inscribo.');
+    return glyphs;
+  });
+  let brand: HTMLSpanElement;
+  let frame = $state(0);
+  let motionAllowed = $state(false);
+  let captionVisible = $state(false);
+  let nextFrame = 1;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function reset() {
+    clearTimeout(timer);
+    timer = undefined;
+    frame = 0;
+    captionVisible = false;
+  }
+  function canAnimate() {
+    return motionAllowed && !concealed && !document.hidden && brand.matches(':hover');
+  }
+  function begin(event: PointerEvent) {
+    if (!motionAllowed || concealed || event.pointerType === 'touch') return;
+    reset();
+    timer = setTimeout(() => {
+      if (!canAnimate()) { reset(); return; }
+      frame = nextFrame;
+      nextFrame = nextFrame === frames.length - 1 ? 1 : nextFrame + 1;
+      // Show the gloss only after the letters have settled. There is no idle loop.
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (canAnimate()) captionVisible = true;
+      }, 700);
+    }, 800);
+  }
+  $effect(() => { if (concealed) reset(); });
+  onMount(() => {
+    const preference = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+    const updatePreference = () => {
+      motionAllowed = preference.matches;
+      if (!motionAllowed) reset();
+    };
+    const onVisibility = () => { if (document.hidden) reset(); };
+    updatePreference();
+    preference.addEventListener('change', updatePreference);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      reset();
+      preference.removeEventListener('change', updatePreference);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  });
+</script>
+
+<span class="brand-anchor" role="presentation" onpointerenter={begin} onpointerleave={reset} onpointercancel={reset}>
+<Tooltip open={captionVisible && !concealed} onOpenChange={event => { if (!event.open) captionVisible = false; }}
+  positioning={{placement: 'top-start', gutter: 8, overflowPadding: 12, strategy: 'fixed'}}>
+  <Tooltip.Trigger>
+    {#snippet element(attributes)}
+<!-- Skeleton types custom triggers as buttons; this wordmark is not an action. -->
+<span {...(attributes as unknown as HTMLAttributes<HTMLSpanElement>)} bind:this={brand} class="brand" role="img" aria-label="Inscribo" tabindex="-1">
+  <!-- Reserve the widest phrase so neither the footer nor its hover target moves. -->
+  {#each frames as glyphs}
+    <span class="measure" aria-hidden="true">{#each glyphs as glyph}<span class:word-start={glyph.wordStart}>{glyph.letter}</span>{/each}</span>
+  {/each}
+  <span class="word" aria-hidden="true" data-word={words[frame]}>
+    {#each frames[frame] as glyph (glyph.id)}
+      <span class="letter" class:word-start={glyph.wordStart} animate:flip={{duration: motionAllowed ? 650 : 0, easing: cubicOut}}>{glyph.letter}</span>
+    {/each}
   </span>
 </span>
+    {/snippet}
+  </Tooltip.Trigger>
+  {#if captionVisible && !concealed}
+    <Tooltip.Positioner class="brand-hint-positioner">
+      <Tooltip.Content class="anagram-tooltip">
+        <span>{t(meanings[frame] ?? '')}</span>
+      </Tooltip.Content>
+    </Tooltip.Positioner>
+  {/if}
+</Tooltip>
+</span>
 <style>
-  .brand{position:relative;display:inline-block;vertical-align:middle;white-space:nowrap;font:italic 600 20px/1.4 Georgia,serif;letter-spacing:-.6px;color:var(--inscribo-ink)}
-  .word{display:inline-flex}.initial,.suffix{display:inline-block;transform-origin:left center}
-  .suffix{transition:transform .36s cubic-bezier(.22,1,.36,1) .16s,opacity .24s ease .16s}
-  /* The original capital I stays visible and becomes the first ear. */
-  .initial{position:relative;z-index:1;transition:transform .38s cubic-bezier(.22,1,.36,1) .14s}
-  .animal{position:absolute;inset:0;pointer-events:none;font:inherit;letter-spacing:0;opacity:0;transform:translateX(-4px) scaleX(.05);transform-origin:26px center;clip-path:inset(0 100% 0 0);transition:transform .24s ease,clip-path .24s ease,opacity .16s ease}
-  .ear{position:absolute;left:38px;top:-4px;transform:rotate(12deg);transform-origin:center bottom}
-  .face{position:absolute;left:18px;top:12px;display:flex;align-items:center;gap:1px;font-size:16px;line-height:18px}
-  .eye{font-size:18px}.muzzle{font-size:12px;align-self:flex-end;line-height:16px}
-  @media(hover:hover) and (prefers-reduced-motion:no-preference){
-    .brand:hover .suffix{transform:translateX(-.32em) scaleX(0);opacity:0;transition-delay:.7s}
-    .brand:hover .initial{transform:translate(26px,-4px) rotate(-9deg) scale(.9,1);transition-delay:1.04s;transition-duration:.5s}
-    .brand:hover .animal{opacity:1;transform:translateX(0) scaleX(1);clip-path:inset(0);transition:transform .48s cubic-bezier(.22,1,.36,1) 1.12s,clip-path .48s cubic-bezier(.22,1,.36,1) 1.12s,opacity .2s ease 1.12s}
-  }
-  @media(prefers-reduced-motion:reduce){.initial,.suffix,.animal{transition:none}}
+  .brand-anchor{display:inline-grid}
+  .brand{display:inline-grid;vertical-align:middle;white-space:nowrap;font:italic 600 20px/1.4 Georgia,serif;letter-spacing:-.6px;color:var(--inscribo-ink)}
+  .word,.measure{grid-area:1/1;display:flex;align-items:baseline;justify-self:start}
+  .measure{visibility:hidden;pointer-events:none}.letter{display:inline-block}
+  .word-start{margin-inline-start:.23em}
+  :global(.brand-hint-positioner){z-index:100;pointer-events:none}
+  :global(.anagram-tooltip){max-width:min(240px,calc(100vw - 24px));padding:7px 10px;border:1px solid light-dark(#dfceaa,#63533b);border-radius:6px;background:light-dark(#fffaf0,#302b23);color:var(--inscribo-ink);box-shadow:0 3px 12px #00000012;font:11px/1.55 "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
 </style>

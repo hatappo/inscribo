@@ -1,6 +1,15 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "A crib and ions": "Una cuna e iones",
+  "Corn and an ibis": "Maíz y un ibis",
+  "A rib of sound": "Una costilla de sonido",
+  "Two-horned (Latin)": "De dos cuernos (latín)",
+  "A coin and ribs": "Una moneda y costillas",
+  "An icon and ribs": "Un icono y costillas",
+  "Icis is born (an invented name)": "Nace Icis (un nombre inventado)",
+  "Sin of boric acid": "El pecado del ácido bórico",
+  "A bin and coconut fibres": "Un cubo y fibras de coco",
   "Page": "Esta página",
   "Open a web page.": "Abre una página web.",
   "Refresh": "Actualizar",
@@ -53,7 +62,7 @@ const messages = {
   "Extension icon menu (illustration)": "Menú del icono (ilustración)",
   "Change your note icon in settings, or open the bookmark folder to rename or move it in Chrome.": "Cambia el icono de tus notas en ajustes, o abre la carpeta de marcadores para renombrarla o moverla en Chrome.",
   "Open settings": "Abrir ajustes",
-  "Welcome to Inscribo!\nIn icons-only mode, click a note icon on the web page to show or hide that note's text.\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "¡Bienvenido a Inscribo!\nEn el modo de solo iconos, haz clic en el icono de una nota en la página para mostrar u ocultar su texto.\nEsta nota de ejemplo se guarda como marcador. Edítala o elimínala como prefieras.\n¿Tienes cuenta en GitHub? Se agradece una estrella.\n#example",
+  "Welcome to Inscribo!\nThis example note is saved as a bookmark. Edit or delete it to make it your own.\nHave a GitHub account? A star would be appreciated.\n#example": "¡Bienvenido a Inscribo!\nEsta nota de ejemplo se guarda como marcador. Edítala o elimínala como prefieras.\n¿Tienes cuenta en GitHub? Se agradece una estrella.\n#example",
   "Getting started": "Primeros pasos",
   "Open your first note": "Abre tu primera nota",
   "Create your first note": "Crea tu primera nota",
