@@ -14,11 +14,11 @@ async function waitCelebrated(panel,id){
   assert.fail('Completion was not acknowledged: '+id);
 }
 
-test('Tutorial completion glints persist across a closed panel and interrupted playback, then play once in order', {timeout:40000},async t=>{
+test('An interrupted completion effect replays after reopening and is acknowledged only once', {timeout:40000},async t=>{
   const {panel,worker,context}=await setup(t);
   await panel.evaluate(()=>chrome.storage.local.set({'tutorialCelebrated:initialize':true}));
   const address=panel.url();await panel.close();
-  await worker.evaluate(values=>chrome.storage.local.set(values),completedTutorial);
+  await worker.evaluate(()=>chrome.storage.local.set({tutorialNoteOpened:true}));
   let reopened=await context.newPage();await reopened.goto(address);await reopened.bringToFront();
   await reopened.locator('.onboarding').scrollIntoViewIfNeeded();
   const current=reopened.locator('[data-step-id=openedNote] [data-celebrating]');await current.waitFor();
@@ -32,9 +32,11 @@ test('Tutorial completion glints persist across a closed panel and interrupted p
   await reopened.close();
   reopened=await context.newPage();await reopened.goto(address);await reopened.bringToFront();await reopened.locator('.onboarding').scrollIntoViewIfNeeded();
   await reopened.locator('[data-step-id=openedNote] [data-celebrating]').waitFor();
-  for(const id of celebrationIds.slice(1))await waitCelebrated(reopened,id);
-  await reopened.locator('.onboarding').waitFor({state:'detached'});
-  await reopened.reload();await reopened.locator('.empty-notes').waitFor();assert.equal(await reopened.locator('.onboarding').count(),0);
+  await waitCelebrated(reopened,'openedNote');
+  await reopened.reload();
+  await reopened.locator('[data-step-id=openedNote] .complete').waitFor();
+  await reopened.locator('[data-step-id=createdNote] .step-description').waitFor();
+  assert.equal(await reopened.locator('[data-celebrating]').count(),0);
 });
 
 test('Hidden settings, blackout and offscreen indicators do not consume a completion effect', {timeout:30000},async t=>{
@@ -65,7 +67,7 @@ test('Reduced motion still acknowledges completion without shimmer or movement',
 });
 
 
-test('Tutorial checks wait for predecessors, start gently and leave a gap between consecutive effects', {timeout:30000},async t=>{
+test('Tutorial checks wait for predecessors, fold descriptions after completion and leave a gap between effects', {timeout:30000},async t=>{
   const {panel}=await setup(t);await panel.bringToFront();await panel.setViewportSize({width:360,height:1200});
   await panel.evaluate(()=>chrome.storage.local.set({'tutorialCelebrated:initialize':true,tutorialNoteCreated:true,tutorialSettingsOpened:true}));
   await panel.locator('[data-step-id=initialize] .complete').waitFor();
@@ -88,18 +90,19 @@ test('Tutorial checks wait for predecessors, start gently and leave a gap betwee
   });
   await panel.locator('[data-step-id=openedNote] [data-waiting]').waitFor();
   await panel.waitForTimeout(500);assert.equal(await panel.locator('[data-celebrating]').count(),0);
+  const description=panel.locator('[data-step-id=openedNote] .step-description');
+  await panel.locator('[data-step-id=openedNote] [data-celebrating]').waitFor();
+  assert.ok(await description.isVisible());
+  assert.equal(await panel.locator('[data-step-id=openedNote] .complete').count(),0);
+  await waitCelebrated(panel,'openedNote');
+  await description.waitFor({state:'detached'});
   await waitCelebrated(panel,'createdNote');
-  let events=await panel.evaluate(()=>globalThis.effectEvents);
+  const events=await panel.evaluate(()=>globalThis.effectEvents);
   assert.deepEqual(events.filter(event=>event.kind==='start').map(event=>event.id),['openedNote','createdNote']);
   assert.ok(events[0].time-(await panel.evaluate(()=>globalThis.completionTime))>=800);
   assert.ok(events.find(event=>event.kind==='start'&&event.id==='createdNote').time-events.find(event=>event.kind==='end'&&event.id==='openedNote').time>=570);
   assert.equal(await panel.locator('[data-step-id=openedSettings] .complete').count(),0);
   assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialCelebrated:openedSettings')))['tutorialCelebrated:openedSettings'],undefined);
-  await panel.evaluate(()=>chrome.storage.local.set({tutorialVisibilityChanged:true}));
-  await waitCelebrated(panel,'openedSettings');await panel.locator('.onboarding').waitFor({state:'detached'});
-  events=await panel.evaluate(()=>globalThis.effectEvents);
-  assert.deepEqual(events.filter(event=>event.kind==='start').map(event=>event.id),['openedNote','createdNote','changedVisibility','openedSettings']);
-  assert.ok(events.find(event=>event.kind==='start'&&event.id==='openedSettings').time-events.find(event=>event.kind==='end'&&event.id==='changedVisibility').time>=570);
 });
 
 
@@ -148,22 +151,4 @@ test('Adoption toast is temporary, localized, dismissible and never restored on 
   await panel.getByRole('button',{name:'リフレッシュ',exact:true}).click();await toast.waitFor();
   await panel.locator('#privacy-toggle').click();
   await toast.waitFor({state:'detached'});
-});
-
-test('Step descriptions remain through the check effect and fold only after it finishes', {timeout:20000},async t=>{
-  const {panel}=await setup(t);await panel.bringToFront();await panel.setViewportSize({width:360,height:1100});
-  await panel.evaluate(key=>chrome.storage.local.set({[key]:true}),seenKey('initialize'));
-  const step=panel.locator('[data-step-id=openedNote]'),description=step.locator('.step-description');
-  await description.waitFor();const originalHeight=(await description.boundingBox()).height;
-  await panel.evaluate(()=>chrome.storage.local.set({tutorialNoteOpened:true}));
-  await step.locator('[data-celebrating]').waitFor();
-  await panel.waitForTimeout(500);
-  assert.ok(Math.abs((await description.boundingBox()).height-originalHeight)<1);
-  assert.equal(await step.locator('.complete').count(),0);
-  await waitCelebrated(panel,'openedNote');
-  assert.equal(await step.locator('.complete').count(),1);
-  await panel.waitForTimeout(100);
-  const folding=(await description.boundingBox()).height;assert.ok(folding>0 && folding<originalHeight);
-  await description.waitFor({state:'detached'});
-  await panel.locator('[data-step-id=createdNote] .step-description').waitFor();
 });

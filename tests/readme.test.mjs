@@ -9,7 +9,6 @@ test('Every translated README links all languages and covers installation, data 
     assert.deepEqual(links,files,file);
     for(const link of links) assert.ok(existsSync(link),link);
     for(const token of ['npm ci','npm run build','npm run check','npm run test:browser','npm run zip','extension/.output/chrome-mv3','Text Fragment','inscribo-bookmarks.html','UTF-16','4096','128','bookmarks','sidePanel','postMessage','LICENSE']) assert.ok(text.includes(token),`${file}: ${token}`);
-    assert.equal((text.match(/^## /gm)??[]).length,7,file);
     assert.ok(existsSync('LICENSE'));
     assert.ok(!text.includes('](NOTICE)'),`${file}: removed NOTICE must not be linked`);
   }

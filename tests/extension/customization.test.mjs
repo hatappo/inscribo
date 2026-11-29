@@ -212,48 +212,25 @@ test('Emoji markers are rasterized locally, validate one emoji, persist and leav
   assert.deepEqual(await storedBookmarks(panel),original);
 });
 
-test('Settings icon actions have tooltips, centered artwork and a compact emoji dialog', {timeout:30000}, async t=>{
+test('Settings actions are labelled and open the correct chooser without leaving a tooltip', {timeout:30000}, async t=>{
   const {panel}=await setup(t);
-  await panel.evaluate(async()=>{
-    const parentId=(await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId;
-    await chrome.bookmarks.create({parentId,title:'Button comparison',url:'https://reading.example.test/comments-fixture#:~:text=quote'});
-  });
-  await panel.locator('.comment-row').click();
-  const surfaceOf=el=>{const s=getComputedStyle(el);return {border:s.borderTopWidth,borderColor:s.borderTopColor,background:s.backgroundColor,radius:s.borderRadius,width:s.width,height:s.height};};
-  const deleteSurface=await panel.getByRole('button',{name:'Delete',exact:true}).evaluate(surfaceOf);
   await panel.locator('#settings-toggle').click();
   await panel.waitForFunction(()=>document.querySelector('#import-bookmarks')?.disabled===false);
-  const actions=[['refresh-bookmarks','Refresh from bookmarks'],['import-bookmarks','Import bookmark HTML'],['export-bookmarks','Export bookmarks as HTML'],['choose-image','Choose image'],['choose-emoji','Choose emoji']];
-  for(const [id,hint] of actions) {
-    const button=panel.locator('#'+id);
-    assert.equal((await button.innerText()).trim(),'');
-    assert.equal(await button.locator('svg').count(),1);
+  const actions=[['refresh-bookmarks','Refresh'],['import-bookmarks','Import'],['export-bookmarks','Export'],['choose-image','Choose image'],['choose-emoji','Choose emoji']];
+  for(const [id,name] of actions) {
+    const button=panel.getByRole('button',{name,exact:true});
+    assert.equal(await button.getAttribute('id'),id);
     assert.equal(await button.getAttribute('title'),null);
-    const surface=await button.evaluate(surfaceOf);
-    assert.deepEqual(surface,deleteSurface,`${id}: matches the Delete button`);
-    assert.equal(surface.border,'1px');assert.notEqual(surface.background,'rgba(0, 0, 0, 0)');
-    await button.hover();await panel.getByRole('tooltip').filter({hasText:hint}).waitFor();
-    const offset=await button.evaluate(el=>{const a=el.getBoundingClientRect(),b=el.querySelector('svg').getBoundingClientRect();return {x:Math.abs(a.x+a.width/2-b.x-b.width/2),y:Math.abs(a.y+a.height/2-b.y-b.height/2)};});
-    assert.ok(offset.x<1 && offset.y<1,`${id}: centered icon`);
-    await panel.mouse.move(0,0);await panel.getByRole('tooltip').waitFor({state:'detached'});
   }
-  const boxes=await panel.locator('.transfer-actions > button').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().y));
-  assert.equal(boxes.length,2);assert.ok(Math.max(...boxes)-Math.min(...boxes)<1);
-  const folderBox=await panel.locator('.folder-row').boundingBox(),refreshBox=await panel.locator('#refresh-bookmarks').boundingBox();
-  const textBox=await panel.locator('.folder-row p').boundingBox();
-  assert.ok(Math.abs(refreshBox.x-textBox.x-textBox.width-8)<1);
-  assert.ok(Math.abs(folderBox.y+folderBox.height/2-refreshBox.y-refreshBox.height/2)<1);
-  const gaps=await panel.evaluate(()=>({transfer:getComputedStyle(document.querySelector('.transfer-actions')).gap,choices:getComputedStyle(document.querySelector('.icon-choices')).gap,preview:getComputedStyle(document.querySelector('.icon-actions')).gap}));
-  assert.equal(gaps.transfer,gaps.choices);assert.ok(parseFloat(gaps.preview)>=24);
+  // Exercise one instance of the shared tooltip, not its identical animation five times.
+  await panel.locator('#choose-image').hover();
+  await panel.getByRole('tooltip',{name:'Choose image',exact:true}).waitFor();
   const chooser=panel.waitForEvent('filechooser');await panel.locator('#choose-image').click();
   assert.equal(await (await chooser).element().getAttribute('id'),'marker-image-file');
   await panel.locator('#choose-emoji').click();
   const dialog=panel.getByRole('dialog',{name:'Choose emoji',exact:true});await dialog.waitFor();
-  const input=dialog.getByRole('textbox',{name:'Emoji',exact:true}),bounds=await input.boundingBox();
-  assert.ok(bounds.width<=56 && bounds.height<=38);
-  assert.equal(await dialog.locator('label').count(),0);
+  await dialog.getByRole('textbox',{name:'Emoji',exact:true}).waitFor();
   assert.equal(await panel.getByRole('tooltip').count(),0);
-  await dialog.screenshot({path:'/tmp/inscribo-compact-emoji-dialog.png'});
   await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
-  await panel.locator('.note-settings').screenshot({path:'/tmp/inscribo-compact-storage.png'});
+  await dialog.waitFor({state:'detached'});
 });

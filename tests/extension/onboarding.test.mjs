@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {setup, storedBookmarks, selectMode} from './fixtures.mjs';
 
 test('Initialization adds one editable README example and never re-adds it after deletion', {timeout:30000}, async t=>{
-  const {panel,worker}=await setup(t,'en-US',false,false,true);
+  const {panel,worker}=await setup(t,'en-US',false,false,true,{tutorialCelebrated:true});
   await panel.setViewportSize({width:360,height:700});
   await panel.locator('#initialize-notes').waitFor();
   assert.equal((await worker.evaluate(()=>chrome.bookmarks.search({title:'inscribo'}))).length,0);
@@ -15,7 +15,7 @@ test('Initialization adds one editable README example and never re-adds it after
   const [note]=await storedBookmarks(panel);
   assert.ok(note.url.startsWith('https://github.com/example/inscribo#:~:text='));
   assert.ok(note.title.includes('Welcome to Inscribo!'));
-  assert.equal(await panel.locator('#initialize-notes').count(),0);
+  await panel.locator('#initialize-notes').waitFor({state:'detached'});
   await panel.locator('.comment-row').click();await panel.locator('#comment-body').fill('My own example');
   await panel.getByRole('button',{name:'Save note',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
   assert.equal((await storedBookmarks(panel))[0].title,'My own example');
@@ -26,7 +26,7 @@ test('Initialization adds one editable README example and never re-adds it after
 });
 
 test('The five-step tutorial records actions, survives reload, and keeps the toolbar at the bottom', {timeout:40000}, async t=>{
-  const {panel,context,capture}=await setup(t,'en-US',false,false,true);
+  const {panel,context,capture}=await setup(t,'en-US',false,false,true,{tutorialCelebrated:true});
   await panel.setViewportSize({width:360,height:700});
   const step=()=>panel.locator('.tutorial-step[aria-current=step]');
   await step().getByRole('heading',{name:'Initialize Inscribo',exact:true}).waitFor();
@@ -46,7 +46,6 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
   await panel.locator('#initialize-notes').click();
   await step().getByRole('heading',{name:'Open your first note',exact:true}).waitFor();
   assert.equal((await storedBookmarks(panel))[0].title, 'Welcome to Inscribo!  This example note is saved as a bookmark. Edit or delete it to make it your own.  Have a GitHub account? A star would be appreciated.  #example');
-  assert.match((await storedBookmarks(panel))[0].title, /star would be appreciated/);
   assert.ok(await panel.locator('.control-example img').evaluate(img=>img.complete && img.naturalWidth>0));
   assert.equal(await panel.locator('#notes-heading').count(),1);
   assert.equal(await panel.locator('.comment-list li:last-child').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
@@ -99,7 +98,7 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
 });
 
 test('A deleted example does not block onboarding; importing a note does not complete creation', {timeout:30000}, async t=>{
-  const {panel}=await setup(t,'en-US',false,false,true);
+  const {panel}=await setup(t,'en-US',false,false,true,{tutorialCelebrated:true});
   await panel.locator('#initialize-notes').click();await panel.locator('.comment-row').waitFor();
   await panel.evaluate(async()=>{
     const id=(await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId;
@@ -118,7 +117,7 @@ test('A deleted example does not block onboarding; importing a note does not com
 });
 
 test('A failed tutorial milestone never blocks note editing and can be retried', {timeout:30000}, async t=>{
-  const {panel}=await setup(t,'en-US',false,false,true);
+  const {panel}=await setup(t,'en-US',false,false,true,{tutorialCelebrated:true});
   await panel.locator('#initialize-notes').click();await panel.getByRole('button',{name:'Open example note',exact:true}).waitFor();
   await panel.evaluate(()=>{
     globalThis.restoreTutorialStorage=chrome.storage.local.set.bind(chrome.storage.local);
@@ -142,7 +141,7 @@ test('A failed tutorial milestone never blocks note editing and can be retried',
 });
 
 for (const reveal of ['marker','expanded','link']) test(`Viewing a saved note via ${reveal} completes opening without completing creation`, {timeout:30000},async t=>{
-  const {page,panel,worker,tabId}=await setup(t);
+  const {page,panel,worker,tabId}=await setup(t,'en-US',true,false,false,{tutorialCelebrated:true});
   await worker.evaluate(()=>{
     globalThis.viewReports=0;
     chrome.runtime.onMessage.addListener(message=>{if(message?.operation==='viewed')globalThis.viewReports++;});

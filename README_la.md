@@ -27,7 +27,7 @@ In `chrome://extensions` modum programmatoris activa, elige Load unpacked, deind
 
 Versio praesens est `0.1.2`. Aedificatio vel creatio ZIP neque versionem neque extensionem in Chrome Web Store publicat.
 
-Probationes navigatri secundum munera dividuntur; ad summum duae instantiae Chromium separatae simul currunt. Series nominis horologio virtuali probatur; probationes visibiles animationum tempore vero manent. CI ad petitiones coniunctionis et mutationes in main missas currit, probationes superatas intermittit et manu quoque excitari potest. Notae versionum solum cursum Release excitant.
+Probationes navigatri secundum munera dividuntur; ad summum quattuor instantiae Chromium separatae simul currunt. Series nominis horologio virtuali probatur; probationes visibiles animationum tempore vero manent. CI ad petitiones coniunctionis et mutationes in main missas currit, probationes superatas intermittit et manu quoque excitari potest. Notae versionum solum cursum Release excitant.
 
 ## Notas scribere et legere
 

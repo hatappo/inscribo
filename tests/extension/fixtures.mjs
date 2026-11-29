@@ -1,3 +1,4 @@
+import {TUTORIAL_CELEBRATION_KEYS} from '../../extension/comments/onboarding.ts';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -5,7 +6,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 const output = path.resolve('extension/.output/chrome-mv3');
 export const fixtureUrl = 'https://reading.example.test/comments-fixture';
-export async function setup(t, locale = 'en-US', configured = true, traceActionMenu = false, sampleRepository = false, {clock = false} = {}) {
+export async function setup(t, locale = 'en-US', configured = true, traceActionMenu = false, sampleRepository = false, {clock = false, tutorialCelebrated = false} = {}) {
   const profile = mkdtempSync(path.join(tmpdir(), 'inscribo-comments-'));
   // Grant bookmarks in an isolated fixture build; production keeps the permission optional.
   const fixtureOutput = path.join(profile, 'extension'); cpSync(output, fixtureOutput, {recursive:true});
@@ -46,6 +47,11 @@ export async function setup(t, locale = 'en-US', configured = true, traceActionM
   const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
   const id = new URL(worker.url()).host;
   await worker.evaluate(languagePreference => chrome.storage.local.set({languagePreference}), locale.startsWith('ja') ? 'ja' : 'en');
+  // Functional tutorial tests exercise milestones without replaying presentation.
+  // Actual completion flags remain unset; animation coverage uses the default fixture.
+  if (tutorialCelebrated) await worker.evaluate(keys => chrome.storage.local.set(
+    Object.fromEntries(keys.map(key => [key, true]))
+  ), Object.values(TUTORIAL_CELEBRATION_KEYS));
   await context.route('https://reading.example.test/**', route => route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><html><head><title>Comment fixture</title><style>body{font:18px/1.8 Georgia,serif;margin:80px;max-width:600px}p{margin:32px 0} .hide{display:none}</style></head><body><h1>A little room for ideas</h1><p>Make space for <strong id="quote">a thoughtful comment</strong> alongside your reading.</p><p id="multiline">A short <em>quotation</em><br>across lines.</p><p id="second">日本語の文章にもノートを残せます。</p><p class="hide">Hidden text should not be included.</p><textarea>Private editing text</textarea><div style="height:1000px"></div></body></html>` }));
   const page = await context.newPage(); await page.goto(fixtureUrl);
   const panel = await context.newPage();

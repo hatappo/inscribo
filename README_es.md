@@ -27,7 +27,7 @@ En `chrome://extensions`, activa el modo de desarrollador, elige Cargar descompr
 
 La versión actual es `0.1.2`. Compilar o generar un ZIP no publica una versión ni una ficha en Chrome Web Store.
 
-Las pruebas de navegador se agrupan por función y usan como máximo dos instancias aisladas de Chromium a la vez. La secuencia del logotipo usa un reloj virtual; las comprobaciones visuales de animación conservan el tiempo real. CI se ejecuta en solicitudes de incorporación y envíos a main, cancela ejecuciones obsoletas y permite ejecución manual. Las etiquetas de versión ejecutan solo el flujo Release.
+Las pruebas de navegador se agrupan por función y usan como máximo cuatro instancias aisladas de Chromium a la vez. La secuencia del logotipo usa un reloj virtual; las comprobaciones visuales de animación conservan el tiempo real. CI se ejecuta en solicitudes de incorporación y envíos a main, cancela ejecuciones obsoletas y permite ejecución manual. Las etiquetas de versión ejecutan solo el flujo Release.
 
 ## Escribir y leer notas
 

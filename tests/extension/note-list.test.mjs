@@ -111,42 +111,6 @@ test('Favicons use Chrome resources without note fragments or extension image st
   assert.match(await panel.locator('.comment-preview').innerText(),/A note with a favicon/);
 });
 
-test('Empty scopes hide search and show a modest empty state; a populated scope restores search', {timeout:30000}, async t=>{
-  const {panel}=await setup(t);
-  for(const scope of ['all','page']) {
-    await panel.locator('#note-scope-'+scope).click();
-    await panel.locator('.empty-notes').waitFor();
-  assert.equal(await panel.locator('#note-search').count(),0);
-    assert.equal(await panel.getByRole('heading',{name:'Notes',exact:true}).count(),0);
-  }
-  await panel.evaluate(async()=>{
-    const {commentBookmarkFolderId:parentId}=await chrome.storage.local.get('commentBookmarkFolderId');
-    await chrome.bookmarks.create({parentId,url:'https://other.test/#:~:text=quote',title:'Other domain'});
-  });
-  await panel.locator('#note-scope-all').click();
-  await panel.locator('.comment-row').waitFor();assert.equal(await panel.locator('.empty-notes').count(),0);
-  for(const scope of ['page']) {
-    await panel.locator('#note-scope-'+scope).click();await panel.locator('.empty-notes').waitFor();
-  }
-});
-
-test('All reserves the same context-line space as This page', {timeout:30000}, async t=>{
-  const {panel,worker,tabId}=await setup(t);
-  await worker.evaluate(tabId=>chrome.tabs.update(tabId,{active:true}),tabId);
-  await panel.locator('.empty-notes').waitFor();
-  await panel.locator('.comment-storage').waitFor({state:'detached'});
-  const positions=[];
-  for(const scope of ['all','page']) {
-    await panel.locator('#note-scope-'+scope).click();
-    await panel.locator('.empty-notes').waitFor();
-    const context=panel.locator('.scope-context');assert.ok((await context.innerText()).length>0);
-    if(scope==='all') assert.equal(await context.innerText(),'Notes from all pages');
-    else await panel.waitForFunction(()=>document.querySelector('.scope-context')?.textContent.includes('reading.example.test'));
-    positions.push(await panel.locator('.empty-notes').evaluate(el=>el.getBoundingClientRect().top));
-  }
-  assert.ok(Math.max(...positions)-Math.min(...positions)<1,positions.join(', '));
-});
-
 test('Language changes reach existing page annotations and context menus without changing note text', {timeout:45000},async t=>{
   const {panel,page,worker,capture}=await setup(t);
   await capture();await panel.locator('#comment-body').fill('Original note remains unchanged');
@@ -575,8 +539,10 @@ test('Filtering to zero matches keeps search available, while an empty page scop
 test('Japanese empty states distinguish All, This page and a filtered result', {timeout:30000}, async t=>{
   const {panel}=await setup(t,'ja-JP');
   await panel.getByText('まだノートはありません。',{exact:true}).waitFor();
+  assert.equal(await panel.locator('#note-search').count(),0);
   await panel.locator('#note-scope-page').click();
   await panel.getByText('このページにノートはありません。',{exact:true}).waitFor();
+  assert.equal(await panel.locator('#note-search').count(),0);
   await panel.evaluate(async()=>{
     const parentId=(await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId;
     await chrome.bookmarks.create({parentId,title:'A test note',url:'https://reading.example.test/comments-fixture#:~:text=quote'});

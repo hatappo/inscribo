@@ -27,7 +27,7 @@ In `chrome://extensions`, enable Developer mode, choose Load unpacked, and selec
 
 The current version is `0.1.2`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
 
-Browser tests are grouped by feature and run in at most two isolated Chromium instances at once. The wordmark sequence uses a virtual clock; visual animation checks remain real-time. CI runs for pull requests and pushes to main, cancels superseded runs, and can be started manually. Version tags run the Release workflow only.
+Browser tests are grouped by feature and run in at most four isolated Chromium instances at once. The wordmark sequence uses a virtual clock; visual animation checks remain real-time. CI runs for pull requests and pushes to main, cancels superseded runs, and can be started manually. Version tags run the Release workflow only.
 
 ## Write and read notes
 
