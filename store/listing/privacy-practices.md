@@ -7,15 +7,14 @@ exact ZIP uploaded to the dashboard.
 ## Single purpose
 
 Attach personal notes to selected passages on web pages, restore them on revisit,
-and organize those notes using the user's Chrome bookmarks.
+and browse the Chrome bookmarks that store notes and other saved links.
 
 ## Permission justifications
 
 ### storage
 
 Stores local preferences (language, note display mode, folder ID and custom marker),
-onboarding completion flags, and temporary session state for drafts, navigation and
-side-panel blackout. It does not upload this information or use storage.sync.
+onboarding completion flags, and temporary session state for drafts and navigation. It does not upload this information or use storage.sync.
 
 ### activeTab
 
@@ -36,14 +35,14 @@ three note-visibility choices in the extension action menu.
 
 ### favicon
 
-Displays Chrome-managed site favicons beside notes, without querying an external
+Displays Chrome-managed site favicons beside notes and bookmarked web links, without querying an external
 favicon provider. The Text Fragment containing the quoted passage is removed from
 the favicon lookup URL.
 
 ### sidePanel
 
 Provides the persistent note list, search and tag filters, editor, onboarding and
-settings beside the page. This permission is added to the built manifest by WXT's
+settings beside the page, as well as folder cards and local bookmark search. This permission is added to the built manifest by WXT's
 side-panel entrypoint.
 
 ### bookmarks (optional)
@@ -51,8 +50,8 @@ side-panel entrypoint.
 Requested during initialization to create or adopt the inscribo folder. Notes are
 stored as bookmark titles and passage URLs. The extension reads that folder and
 its subfolders, edits/deletes its notes, and imports/exports bookmark HTML. It
-inspects the bookmark tree when locating an existing folder. It does not bulk-edit
-unrelated bookmarks.
+inspects the bookmark tree when locating an existing folder. The Bookmarks view also offers an explicit permission request
+and uses the tree to browse and search bookmarks locally.
 
 ### Host permissions: http://*/* and https://*/*
 

@@ -2,22 +2,10 @@
   import { browser } from 'wxt/browser';
   import Hint from './Hint.svelte';
   import { tooltipAttributes } from './tooltip-attributes';
-  import IconAction from './IconAction.svelte';
-  import refreshIcon from './assets/refresh-cw.svg?raw';
   import BookmarkTransfer from './BookmarkTransfer.svelte';
   import type { NoteData } from './comments/list';
   let { data, t, notify }: {data: NoteData | null; t: (key: string) => string; notify: (message: string) => void} = $props();
-  let error = $state(''), refreshing = $state(false);
-  async function refreshNotes() {
-    if (refreshing) return;
-    refreshing = true; error = '';
-    try {
-      const result = await browser.runtime.sendMessage({type: 'inscribo:comments', operation: 'refresh'});
-      if (!result?.ok) throw new Error('Refresh failed');
-      notify('Notes refreshed.');
-    } catch { error = 'Could not refresh notes. Please try again.'; }
-    finally { refreshing = false; }
-  }
+  let error = $state('');
   async function openBookmarks() {
     if (!data?.storage.folder) return;
     error = '';
@@ -38,7 +26,6 @@
     {:else if data}
       <p class="help">{t(data.storage.state === 'missing' ? 'The comment folder is missing. Choose a folder again.' : 'Initialize Inscribo to allow bookmark access and prepare your note folder. This is only needed once.')}</p>
     {/if}
-    <IconAction id="refresh-bookmarks" label={t('Refresh')} hint={t('Refresh from bookmarks')} icon={refreshIcon} busy={refreshing} onclick={refreshNotes} />
   </div>
   {#if data?.storage.folder}<p class="help">{t('Notes are bookmark titles.')}</p>{/if}
   <BookmarkTransfer ready={data?.storage.state === 'ready'} legacy={data?.legacyRecords ?? []} {t} {notify} />

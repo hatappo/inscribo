@@ -46,6 +46,43 @@ test('List scope follows the active page; exports and folder access live only in
   await panel.screenshot({path:'/tmp/inscribo-scoped-list.png'});
 });
 
+test('This page and its badge group hash routes while opening notes at the saved route', {timeout:40000}, async t => {
+  const {panel, worker, page, tabId, context} = await setup(t);
+  const base = fixtureUrl + '?document=1';
+  const quote = ':~:text=a%20thoughtful%20comment';
+  const inboxNote = base + '#/inbox' + quote;
+  const sentNote = base + '#/sent' + quote;
+  await page.goto(base + '#/inbox');
+  await panel.evaluate(async entries => {
+    const {commentBookmarkFolderId:parentId} = await chrome.storage.local.get('commentBookmarkFolderId');
+    for (const [url, title] of entries) await chrome.bookmarks.create({parentId, url, title});
+  }, [[inboxNote, 'Inbox note'], [sentNote, 'Sent note'], [fixtureUrl + '?document=2#/inbox' + quote, 'Other document']]);
+  await worker.evaluate(tabId => chrome.tabs.update(tabId, {active:true}), tabId);
+  await panel.locator('#note-scope-page').click();
+  await panel.getByText(base, {exact:true}).waitFor();
+  await panel.waitForFunction(() => document.querySelectorAll('.comment-row').length === 2);
+  assert.deepEqual((await panel.locator('.comment-preview').allTextContents()).sort(), ['Inbox note','Sent note']);
+  await panel.waitForFunction(async id => (await chrome.action.getBadgeText({tabId:id})) === '2', tabId);
+
+  // The same quote occurs in both routes. Only the note for this route is rendered.
+  await selectMode(panel,'expanded');
+  await page.locator('.bubble:visible').filter({hasText:'Inbox note'}).waitFor();
+  assert.equal(await page.locator('.bubble:visible').count(),1);
+  const opened = context.waitForEvent('page');
+  await panel.locator('.comment-list li').filter({hasText:'Sent note'}).getByRole('link',{name:'Open note on page'}).click();
+  const target = await opened;
+  await target.waitForURL(sentNote);
+  await target.locator('.bubble:visible').filter({hasText:'Sent note'}).waitFor();
+  assert.equal(await target.locator('.bubble:visible').count(),1);
+  await target.getByRole('button',{name:'Edit',exact:true}).click();
+  await target.locator('.bubble textarea').fill('Edited sent note');
+  await target.getByRole('button',{name:'Save note',exact:true}).click();
+  await target.locator('.bubble .body').filter({hasText:'Edited sent note'}).waitFor();
+  const saved = await storedBookmarks(panel);
+  assert.equal(saved.find(node => node.url === sentNote)?.title,'Edited sent note');
+  assert.equal(saved.find(node => node.url === inboxNote)?.title,'Inbox note');
+});
+
 test('Opening a saved note reveals only that note after hidden mode and consumes the intent', {timeout:40000}, async t => {
   const {panel,context,worker,page}=await setup(t);
   await panel.evaluate(async()=>{
@@ -213,7 +250,9 @@ test('Search filters loaded notes without bookmark calls and survives scopes and
   await panel.getByRole('button',{name:'Save note',exact:true}).click();await panel.getByRole('status').filter({hasText:'Saved'}).waitFor();
   await panel.getByRole('button',{name:'Back to notes',exact:true}).click();await search.waitFor();
   assert.equal(await search.inputValue(),'abc');await panel.getByText('No matching notes.',{exact:true}).waitFor();
-  assert.equal(await panel.getByRole('radio',{name:'This page',exact:true}).isChecked(),true);
+  const activeScope = panel.getByRole('radio',{name:'This page',exact:true});
+  assert.equal(await activeScope.isChecked(),true);
+  assert.equal(await activeScope.evaluate(el=>el===document.activeElement),true);
   await panel.locator('#note-scope-all').click();await panel.waitForFunction(()=>document.querySelector('.result-count')?.textContent==='2 / 3');
   await panel.setViewportSize({width:320,height:850});
   await panel.locator('.scope-control').evaluate(async el=>{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await Promise.all(el.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>{})));});
@@ -251,16 +290,33 @@ test('This page has a concise empty hint and counts stay above the search field 
   assert.equal(await panel.locator('#note-scope-domain').count(),0);
   await panel.locator('#note-scope-page').click();
   await panel.getByText('Open a web page.',{exact:true}).waitFor();
-  assert.equal(await panel.locator('#notes-heading .result-count').count(),0);
+  assert.equal(await panel.getByRole('heading',{name:'Saved notes',exact:true}).count(),0);
   await worker.evaluate(tabId=>chrome.tabs.update(tabId,{active:true}),tabId);
   await panel.waitForFunction(()=>document.querySelector('.scope-context')?.textContent.includes('reading.example.test'));
   await panel.setViewportSize({width:320,height:850});
-  const positions=await panel.evaluate(()=>{
-    const box=selector=>document.querySelector(selector).getBoundingClientRect();
-    const row=box('.scope-summary'),count=box('.count-summary'),context=box('.scope-context');
-    return {end:Math.abs(row.right-count.right),overlap:context.right>count.left,overflow:document.querySelector('#page-comments').scrollWidth>document.querySelector('#page-comments').clientWidth};
-  });
-  assert.ok(positions.end<1);assert.equal(positions.overlap,false);assert.equal(await panel.locator('#note-search').count(),0);assert.equal(positions.overflow,false);
+  for (const scope of ['page','all']) {
+    await panel.locator('#note-scope-'+scope).click();
+    const layout = await panel.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const row = box('.scope-summary'), control = box('.scope-control'), count = box('.count-summary');
+      const label = document.querySelector('.scope-context'), context = label.getBoundingClientRect();
+      const center = rect => rect.top + rect.height / 2;
+      return {
+        inline: control.right <= context.left && context.right <= count.left,
+        aligned: Math.abs(center(control)-center(count)) < 1 && Math.abs(center(context)-center(count)) < 1,
+        edges: Math.abs(row.left-control.left) < 1 && Math.abs(row.right-count.right) < 1,
+        truncated: label.scrollWidth > label.clientWidth,
+        overflow: document.querySelector('#page-comments').scrollWidth > document.querySelector('#page-comments').clientWidth
+      };
+    });
+    assert.ok(layout.inline && layout.aligned && layout.edges && !layout.overflow, JSON.stringify(layout));
+    if (scope === 'page') {
+      assert.ok(layout.truncated);
+      await panel.locator('.scope-context').hover();
+      await panel.getByRole('tooltip',{name:fixtureUrl,exact:true}).waitFor();
+    }
+  }
+  assert.equal(await panel.locator('#note-search').count(),0);
   await panel.locator('.scope-control').evaluate(async el=>{await Promise.all(el.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>{})));});
   await panel.screenshot({path:'/tmp/inscribo-search-count-position.png'});
 });
@@ -538,9 +594,13 @@ test('Filtering to zero matches keeps search available, while an empty page scop
 
 test('Japanese empty states distinguish All, This page and a filtered result', {timeout:30000}, async t=>{
   const {panel}=await setup(t,'ja-JP');
+  await panel.setViewportSize({width:320,height:700});
   await panel.getByText('まだノートはありません。',{exact:true}).waitFor();
+  assert.ok(await panel.locator('.scope-context').evaluate(el=>el.scrollWidth<=el.clientWidth));
   assert.equal(await panel.locator('#note-search').count(),0);
+  assert.equal(await panel.locator('#note-scope-page').innerText(),'ページ内');
   await panel.locator('#note-scope-page').click();
+  assert.ok(await panel.getByRole('radio',{name:'ページ内',exact:true}).isChecked());
   await panel.getByText('このページにノートはありません。',{exact:true}).waitFor();
   assert.equal(await panel.locator('#note-search').count(),0);
   await panel.evaluate(async()=>{

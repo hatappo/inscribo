@@ -15,7 +15,7 @@
   import NoteSearch from './NoteSearch.svelte';
   import {splitNoteTags, filterTags, tagSuggestions} from './comments/tags';
   import { browser } from 'wxt/browser';
-  import { pageKey, quoteLabel, type PageComment } from './comments/anchor';
+  import { noteListPageKey, pageKey, quoteLabel, type PageComment } from './comments/anchor';
   import type { CommentStorageState, FolderChoice } from './comments/bookmark-store';
   import type { CommentDraft } from './comments/background';
   let { t, notify, draft, ondata, onsettings, tutorial, visible }: { t: (key: string) => string; notify: (message: string) => void; draft: CommentDraft | null; tutorial: TutorialState; visible: boolean; ondata: (data: NoteData) => void; onsettings: () => void } = $props();
@@ -28,6 +28,7 @@
   let pageStatus = $state<{page: string; missing: string[]; error: string} | null>(null);
   let handled = '', initialized = $state(false), pending = $state<CommentDraft | null>(null);
   let scope = $state<NoteScope>('all'), currentUrl = $state(''), currentTabId: number | undefined;
+  const scopeContext = $derived(scope === 'all' ? t('Notes from all pages') : currentUrl || t('Open a web page.'));
   let tabVersion = 0;
   let query = $state(''), appliedQuery = $state(''), selectedTags = $state<string[]>([]);
   const noteContents = $derived(new Map(records.map(record => [record.url, splitNoteTags(record.comment)])));
@@ -118,7 +119,7 @@
       const [tab] = await browser.tabs.query({active: true, currentWindow: true});
       if (version !== tabVersion) return;
       currentTabId = tab?.id;
-      try { currentUrl = tab?.url ? pageKey(tab.url) : ''; } catch { currentUrl = ''; }
+      try { currentUrl = tab?.url ? noteListPageKey(tab.url) : ''; } catch { currentUrl = ''; }
     } catch { if (version === tabVersion) { currentUrl = ''; currentTabId = undefined; } }
   }
   async function openNote(event: MouseEvent, url: string) {
@@ -168,7 +169,7 @@
     selected = ''; original = null; comment = ''; initialText = ''; pending = null; error = ''; status = '';
     await tick();
     const row = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-note-url]')).find(element => element.dataset.noteUrl === previous);
-    (row ?? document.getElementById('notes-heading'))?.focus({preventScroll: true});
+    (row ?? document.querySelector<HTMLInputElement>('.scope-control input:checked'))?.focus({preventScroll: true});
     const main = document.getElementById('page-comments'); if (main) main.scrollTop = listScrollTop;
   }
 </script>
@@ -208,8 +209,7 @@
       ondelete={() => { void remove(); }} onopen={(event, url) => { void openNote(event, url); }} />
   {/if}
   {#if !selected && storage.state === 'ready'}
-  <div class="section-heading">
-    <h2 id="notes-heading" tabindex="-1">{t('Saved comments')}</h2>
+  <div class="scope-summary">
     <SegmentedControl class="segmented-control scope-control" name="note-scope" value={scope} aria-label={t('Note list scope')}
       ids={{item: value => 'note-scope-' + value}} onValueChange={({value}) => { if (value === 'all' || value === 'page') scope = value; }}>
       <SegmentedControl.Control><SegmentedControl.Indicator />
@@ -218,9 +218,12 @@
         {/each}
       </SegmentedControl.Control>
     </SegmentedControl>
-  </div>
-  <div class="scope-summary">
-    <p class="help scope-context">{scope === 'all' ? t('Notes from all pages') : currentUrl || t('Open a web page.')}</p>
+    <Hint text={scopeContext} disabled={!visible}>
+      {#snippet children(attributes)}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard focus reveals the full URL in the tooltip.) -->
+        <span {...tooltipAttributes(attributes)} class="help scope-context" tabindex={scope === 'page' && currentUrl ? 0 : undefined}>{scopeContext}</span>
+      {/snippet}
+    </Hint>
     <div class="count-summary">
       <span class="help result-count" role="status" aria-live="polite" aria-atomic="true">{visibleRecords.length} / {scopedRecords.length}</span>
       <Progress class="note-progress" value={loading ? null : scopedRecords.length ? visibleRecords.length / scopedRecords.length * 100 : 0}>
@@ -266,17 +269,22 @@
   .comment-origin{display:flex;align-items:center;gap:6px;min-height:16px;font-size:10px;color:var(--color-surface-600-400)}.comment-excerpt,.comment-preview{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.comment-excerpt{font-size:12px;font-weight:600}.comment-preview{font-size:12px;color:var(--color-surface-600-400)}
   .note-tags{display:flex;flex-wrap:wrap;gap:4px}.note-tag{max-width:100%;font-size:11px;line-height:1.4;padding:2px 6px;border-radius:4px;white-space:normal;overflow-wrap:anywhere}
   .comment-storage{margin:14px 0;padding:12px;border:1px solid var(--color-surface-200-800);border-radius:8px}.comment-storage .help{margin:0 0 8px}.comment-storage select{width:100%;margin-top:6px}
-  .section-heading{flex-wrap:wrap}
   .count-summary{display:flex;align-items:center;gap:6px;flex:none}.result-count{font-variant-numeric:tabular-nums;white-space:nowrap}
   :global(.note-progress){display:flex;flex:none;width:16px;color:var(--color-primary-600-400)}
   :global(.note-progress [data-part=circle]){width:16px;height:16px}
   :global(.note-progress [data-part=circle-track]){stroke:var(--color-surface-200-800)}
   :global(.note-progress [data-part=circle-range]){stroke:currentColor}
   @media(prefers-reduced-motion:reduce){:global(.note-progress [data-part=circle-range]){animation:none;transition:none}}
-  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--color-surface-600-400);margin-bottom:12px;cursor:pointer}.back-link:hover:not(:disabled){color:var(--note-text);text-decoration:underline;text-underline-offset:3px}.back-link:disabled{opacity:.5;cursor:default}#notes-heading:focus{outline:none}
-  .note-open{flex:none}.scope-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}.scope-context{flex:1;min-width:0;overflow-wrap:anywhere;margin:0;font-size:11px}
+  .back-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--color-surface-600-400);margin-bottom:12px;cursor:pointer}.back-link:hover:not(:disabled){color:var(--note-text);text-decoration:underline;text-underline-offset:3px}.back-link:disabled{opacity:.5;cursor:default}
+  .note-open{flex:none}.scope-summary{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  :global(.scope-control){flex:none;white-space:nowrap}
+  .scope-context{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px}
   :global(.scope-control [data-part=control]){padding:2px;gap:1px}
   :global(.scope-control [data-part=item]){padding:4px 8px;font-size:12px;line-height:20px}
+  @media(max-width:360px){
+    .scope-summary,.count-summary{gap:4px}
+    :global(.scope-control [data-part=item]){padding-inline:2px}
+  }
   .empty-notes{padding:8px 0}.empty-notes p{margin:4px 0}
   .comment-pending{padding:10px;border:1px solid var(--color-warning-400);border-radius:6px}
 </style>

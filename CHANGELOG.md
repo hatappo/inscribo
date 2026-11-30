@@ -1,12 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-11-30
+
+### Added
+
+- Browse native Chrome bookmarks in folder cards, navigate nested folders with breadcrumbs, and search titles and URLs within the current folder and its descendants.
+- Preview a bookmark’s URL on hover or keyboard focus in folder cards, folder listings and search results.
 
 ### Changed
+
+- Refresh notes and bookmarks together from the panel header, preserving the current bookmark folder and search. Settings is also accessible from the header.
+- Group notes by page URL across fragments in the page filter and toolbar badge. Query strings still distinguish pages, and each note retains its original link.
+- Keep the note scope, page context and count on one row. Both lists now share search field styling, and the bookmark breadcrumb row keeps a consistent height across folders.
+- Align the custom icon preview and actions with the storage controls in Settings.
 
 - Run ordinary CI on pull requests and main only, cancel superseded CI runs, and keep version-tag validation in Release. Manual CI remains available.
 - Split browser coverage into feature suites with shared isolated fixtures and four concurrent test processes. Use a virtual clock for the full wordmark sequence while preserving real-time visual animation checks.
 - Separate tutorial milestone tests from animation replay, consolidate overlapping browser scenarios, and remove exact-spacing and repeated shared-tooltip checks.
+
+### Removed
+
+- Removed the side panel blackout mode and its toggle. Close the side panel to dismiss it.
 
 ## 0.1.2 — 2026-11-29
 
@@ -59,7 +73,7 @@ build; Chrome Web Store publication is separate.
 - Chrome-compatible bookmark HTML import/export, preserving folder structure, previewing conflicts and skipping duplicates. JSON transfer is not included.
 - Settings for language and markers, bookmark-folder access, manual refresh, and temporary operation feedback.
 - English, Spanish, Japanese, Latin and Simplified Chinese interfaces and linked READMEs.
-- A compact footer with blackout protection and a delayed decorative wordmark animation.
+- A compact footer with a delayed decorative wordmark animation.
 - Independent builds, packaging, CI, and unit and browser regression tests.
 
 ### Changed

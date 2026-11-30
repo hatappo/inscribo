@@ -1,6 +1,6 @@
 # Inscribo Privacy Policy
 
-Last updated: November 29, 2026. Applies to Inscribo 0.1.x.
+Last updated: November 30, 2026. Applies to Inscribo 0.1.x.
 
 Inscribo lets you attach personal notes to passages on web pages and keep those
 notes in your own Chrome bookmarks. No Inscribo account or developer-operated
@@ -20,6 +20,8 @@ backend is used.
   inside your selected note folder, including its subfolders. Initialization can
   inspect the bookmark tree to find an existing `inscribo` folder. Import/export
   also handles ordinary bookmarks and subfolders within the chosen folder.
+  Opening the Bookmarks view or using Refresh in the panel header reads the Chrome bookmark tree into panel memory
+  to display folders, links and local search results.
 - **Current tabs.** Tab URLs and temporary tab identifiers are used for the
   current-page filter, note-count badges, opening a saved note, and delivering
   note updates to the appropriate page. Inscribo does not keep a browsing-history
@@ -29,8 +31,8 @@ backend is used.
   stored locally. Uploaded images and typed emoji are converted to a small PNG
   on your device. Tutorial flags record completion of a few setup actions; they
   are not sent as analytics.
-- **Temporary state.** Draft/navigation information, page-location status, and
-  blackout state can be held in memory or Chrome session storage. Search text and
+- **Temporary state.** Draft/navigation information and page-location status
+  can be held in memory or Chrome session storage. Search text and
   the note list are processed locally. They are not submitted to a search service.
 
 ## When page access occurs
@@ -45,7 +47,7 @@ remain until navigation and can still receive display updates.
 
 Chrome's broad HTTP/HTTPS site permission enables this restoration on arbitrary
 sites without a new permission prompt for each saved note. Bookmark access is
-requested separately during initialization. Browser-internal pages and some
+requested when you initialize notes or allow access in the Bookmarks view. Browser-internal pages and some
 restricted documents cannot be annotated.
 
 ## Storage, synchronization and disclosure
@@ -65,8 +67,7 @@ also be able to read them.
 
 Inscribo displays annotation text in the document of the page being annotated.
 Page scripts may be able to inspect that displayed text. Do not treat an on-page
-annotation as secret from that page. The side-panel blackout is a visual display
-control, not encryption or an access-control boundary.
+annotation as secret from that page.
 
 Favicons use Chrome's built-in favicon facility, without an external favicon
 provider or a separate Inscribo image database. Chrome manages that facility.
@@ -96,7 +97,7 @@ removing it.
 
 ## Limited use
 
-Information is used only to provide the user-facing note features
+Information is used only to provide the user-facing note and bookmark features
 as described here, in accordance with the Chrome Web Store User Data Policy,
 including its [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use).
 Inscribo does not use or transfer this information for unrelated advertising,

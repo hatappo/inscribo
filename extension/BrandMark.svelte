@@ -5,7 +5,7 @@
   import {cubicOut} from 'svelte/easing';
   import {Tooltip} from '@skeletonlabs/skeleton-svelte';
 
-  let {t, concealed = false}: {t: (key: string) => string; concealed?: boolean} = $props();
+  let {t}: {t: (key: string) => string} = $props();
 
   const words = ['Inscribo', 'coIn ribs', 'Icon ribs', 'born Icis', 'Boric Sin', 'bIn coirs', 'crib ions', 'corn ibis', 'sonic rib', 'bicornis'] as const;
   const meanings = ['', 'A coin and ribs', 'An icon and ribs', 'Icis is born (an invented name)', 'Sin of boric acid', 'A bin and coconut fibres', 'A crib and ions', 'Corn and an ibis', 'A rib of sound', 'Two-horned (Latin)'];
@@ -40,10 +40,10 @@
     captionVisible = false;
   }
   function canAnimate() {
-    return motionAllowed && !concealed && !document.hidden && brand.matches(':hover');
+    return motionAllowed && !document.hidden && brand.matches(':hover');
   }
   function begin(event: PointerEvent) {
-    if (!motionAllowed || concealed || event.pointerType === 'touch') return;
+    if (!motionAllowed || event.pointerType === 'touch') return;
     reset();
     timer = setTimeout(() => {
       if (!canAnimate()) { reset(); return; }
@@ -56,7 +56,6 @@
       }, 700);
     }, 800);
   }
-  $effect(() => { if (concealed) reset(); });
   onMount(() => {
     const preference = matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
     const updatePreference = () => {
@@ -76,7 +75,7 @@
 </script>
 
 <span class="brand-anchor" role="presentation" onpointerenter={begin} onpointerleave={reset} onpointercancel={reset}>
-<Tooltip open={captionVisible && !concealed} onOpenChange={event => { if (!event.open) captionVisible = false; }}
+<Tooltip open={captionVisible} onOpenChange={event => { if (!event.open) captionVisible = false; }}
   positioning={{placement: 'top-start', gutter: 8, overflowPadding: 12, strategy: 'fixed'}}>
   <Tooltip.Trigger>
     {#snippet element(attributes)}
@@ -94,7 +93,7 @@
 </span>
     {/snippet}
   </Tooltip.Trigger>
-  {#if captionVisible && !concealed}
+  {#if captionVisible}
     <Tooltip.Positioner class="brand-hint-positioner">
       <Tooltip.Content class="anagram-tooltip">
         <span>{t(meanings[frame] ?? '')}</span>

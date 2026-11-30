@@ -4,9 +4,19 @@ export const FULL_TEXT_LIMIT = 100;
 export const EDGE_LENGTH = 30;
 export const MAX_URL_LENGTH = 24000;
 export function normalizeText(value: string): string { return value.replace(/\s+/gu, ' ').trim(); }
-export function pageKey(value: string): string {
+function webPageUrl(value: string): URL {
   const url = new URL(value);
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported page.');
+  return url;
+}
+/** Group notes for the side panel and toolbar badge. */
+export function noteListPageKey(value: string): string {
+  const url = webPageUrl(value);
+  url.hash = '';
+  return url.href;
+}
+export function pageKey(value: string): string {
+  const url = webPageUrl(value);
   // Retain query parameters and SPA routes; only discard text directives.
   const fragment = url.hash.split(':~:')[0] ?? '';
   url.hash = fragment === '#' ? '' : fragment;

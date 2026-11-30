@@ -5,13 +5,14 @@
 @source "./*.svelte";
 :root{color-scheme:light dark;--note-text:light-dark(#202020,#f4f4f4);--inscribo-ink:light-dark(#86642f,#e1c28c);--inscribo-glow:#e1c28c}
 [hidden]{display:none!important}*{box-sizing:border-box}
-html{background:#000}body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--note-text);background:var(--color-surface-50-950);font-size:13px}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:var(--note-text);background:var(--color-surface-50-950);font-size:13px}
 #app{height:100dvh;display:flex;flex-direction:column}
 main{padding:20px 16px;overflow-y:auto}h1{font-size:18px;margin:0 0 12px}h2{font-size:14px;margin:18px 0 8px}p{line-height:1.65;margin:12px 0}label{display:block;margin:16px 0 6px;font-weight:600}
-.panel-content{flex:1;min-height:0;display:flex;background:#000;overflow:hidden}.panel-body{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--color-surface-50-950)}.notes-screen{flex:1;min-height:0;display:flex}
-.panel-content.concealed .panel-body{visibility:hidden;pointer-events:none}
+.panel-content{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}.notes-screen{flex:1;min-height:0;display:flex}
 .panel-content :is(.input,.select,.textarea){width:100%;font-size:14px;border:1px solid var(--color-surface-300-700)}
-.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.section-heading,.settings-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}.settings-title-row{margin:0 0 12px}.section-heading h2,.settings-title-row h1{margin:0}
+.panel-search-control{box-shadow:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:34px;padding:3px 5px;border:1px solid var(--color-surface-300-700);border-radius:6px;background:var(--color-surface-50-950)}
+.panel-search-control:focus-within{outline:2px solid var(--note-text);outline-offset:2px}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.settings-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.settings-title-row h1{margin:0}
 .help{color:var(--color-surface-600-400);font-size:12px}.error{color:var(--color-error-700-300)}
 :focus-visible{outline:2px solid var(--note-text);outline-offset:3px}
 .panel-content .btn{font-size:12px;padding:4px 8px;min-height:30px;border:1px solid var(--color-surface-200-800);background:var(--color-surface-100-900);color:var(--note-text)}
@@ -19,8 +20,6 @@ main{padding:20px 16px;overflow-y:auto}h1{font-size:18px;margin:0 0 12px}h2{font
 .btn:disabled{opacity:.4;cursor:default}.btn.icon-button{display:inline-grid;place-items:center;width:32px;height:32px;padding:6px;border:0;border-radius:6px;background:transparent;color:var(--color-surface-600-400)}
 .icon-button:hover:not(:disabled),.icon-button[aria-pressed=true]{color:var(--note-text);background:var(--color-surface-100-900)}.icon-button svg{width:18px;height:18px;flex:none}
 .extension-footer{flex:none;gap:0;padding:1px 8px;border-top:1px solid var(--color-surface-200-800);background:var(--color-surface-50-950)}.footer-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:4px;min-height:42px}.footer-content{min-width:0}.footer-actions{align-items:center;gap:2px}
-.extension-footer.concealed{background:#000;border-color:#000}.extension-footer.concealed .footer-content{visibility:hidden}.extension-footer.concealed .icon-button{color:#a3a3a3}.privacy-error{color:#fca5a5;margin:0;font-size:11px}
-#privacy-toggle{touch-action:manipulation}#privacy-toggle>span{grid-area:1/1;display:flex}#privacy-toggle .privacy-action{visibility:hidden}#privacy-toggle:is(:hover,:focus-visible):not(:disabled) .privacy-current{visibility:hidden}#privacy-toggle:is(:hover,:focus-visible):not(:disabled) .privacy-action{visibility:visible}
 .segmented-control{display:inline-flex}.segmented-control [data-part=item]{display:flex;align-items:center;justify-content:center;margin:0;padding:0}.segmented-control [data-part=item-text]{display:inline-flex;align-items:center}
 .hint-positioner{z-index:100;pointer-events:none}.inscribo-tooltip{pointer-events:none;z-index:100;max-width:min(320px,calc(100vw - 24px));padding:7px 10px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 
