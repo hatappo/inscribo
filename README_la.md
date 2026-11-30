@@ -65,6 +65,10 @@ Circulus parvus iuxta numerum proportionem notarum congruentium indicat; dum not
 
 Quaestio celatur si in ambitu All/This page nulla nota est. Si quaestio in ambitu notas continente nihil invenit, campus manet ut condicio tollatur.
 
+## Paginas signatas inspicere
+
+Elige **Paginae signatae** ut seriem paginarum signatarum Chrome inspicias. Quaeque tabella prima quattuor elementa scrinii ostendit. Nexum statim aperire potes, nomen scrinii eligere ut omnia eius elementa videas, vel per iter supra nomen redire. Quaesitio titulos et inscriptiones in scrinio eiusque scriniis interioribus invenit atque locum cuiusque paginae ostendit. Ad scrinium ordinandum administratorem paginarum signatarum Chrome aperi.
+
 ## Optiones
 
 Facies, indices contextuales et pyxides paginae linguas Anglicam, Hispanicam, Iaponicam, Latinam et Sinicam simpliciorem sustinent. **Automatica** ordinem linguarum navigatri sequitur; si nulla congruit, Anglica adhibetur. Varietates regionales Sinicae nunc Sinicam simpliciorem adhibent. Electio manualis praevalet. Ordo codicum stabilis est: en, es, ja, la, zh.
@@ -100,7 +104,7 @@ Ut ex extensione originali transeas, primum eius versione quae paginas signatas 
 - `sidePanel`, `storage`, `contextMenus`, `activeTab` et `scripting` editorem et faciem paginae praebent.
 - `favicon` icones a Chrome curatas per fontem internum `/_favicon/` legit. Text Fragment omittitur; minister externus iconum et repositorium proprium imaginum non adhibentur.
 - Aditus HTTP(S) notas automatice restituit. Scripta tantum pro locis notas servatas habentibus inscribuntur, et in modo celato removentur.
-- Permissum facultativum `bookmarks` cum explicite servas vel transferes petitur. Chrome aditum ad omnes paginas signatas concedit; Inscribo scripturam notarum ad scrinium electum restringit.
+- Permissum facultativum `bookmarks` cum aditum ad paginas signatas permittis vel scrinium notarum primum paras petitur. Chrome aditum ad omnes paginas signatas concedit; Inscribo scripturam notarum ad scrinium electum restringit.
 - Scripta paginae tantum notas illius paginae accipiunt. Repositorium extensionis solis contextibus fidis patet. Scripta paginae per `postMessage` vel pulsus simulatos notas servare non possunt. Pyxides paginae tantum notas exstantes suae paginae principalis mutant. Nova nota praeterea licentiam a menu nativo datam requirit, uni tabulae, documento et loco electo per 30 minuta validam. Servando aut cancellando consumitur; aliud documentum ea uti non potest.
 - Notae ut textus simplex in superficie separati stili monstrantur. Notae visibiles tamen pars DOM paginae sunt et ab ea non celantur.
 - Analytica, API remotae, iframe aut ministeria tertiorum non adhibentur.

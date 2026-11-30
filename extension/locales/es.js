@@ -1,6 +1,21 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "Bookmarks": "Marcadores",
+  "All bookmarks": "Todos los marcadores",
+  "Untitled folder": "Carpeta sin nombre",
+  "Open this item in Chrome’s bookmark manager.": "Abre este elemento en el administrador de marcadores de Chrome.",
+  "Could not open the bookmark. Please try again.": "No se pudo abrir el marcador. Inténtalo de nuevo.",
+  "Allow access to browse your Chrome bookmarks.": "Permite el acceso para consultar tus marcadores de Chrome.",
+  "Allow bookmark access": "Permitir el acceso a los marcadores",
+  "Could not load bookmarks.": "No se pudieron cargar los marcadores.",
+  "Folder path": "Ruta de la carpeta",
+  "Search bookmarks in this folder": "Buscar marcadores en esta carpeta",
+  "No matching bookmarks.": "No hay marcadores coincidentes.",
+  "Show more results": "Mostrar más resultados",
+  "View folder": "Abrir carpeta",
+  "This folder is empty.": "Esta carpeta está vacía.",
+  "Loading bookmarks…": "Cargando marcadores…",
   "Inscribo": "Inscribo",
   "Personal notes on any web page, saved in your Chrome bookmarks.": "Notas personales en cualquier página web, guardadas en tus marcadores de Chrome.",
   "Open Inscribo": "Abrir Inscribo",

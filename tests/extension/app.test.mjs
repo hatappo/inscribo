@@ -179,3 +179,18 @@ test('Chrome resolves manifest messages independently of the in-app language ove
   await page.getByRole('heading',{name:'設定',exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>chrome.i18n.getMessage('openExtension')),native.title);
 });
+
+test('Opening Bookmarks without permission leaves the grant under user control', {timeout:30000}, async t => {
+  const {page} = await openPanel(t);
+  await page.evaluate(() => {
+    chrome.permissions.request = async () => { document.body.dataset.requested = 'yes'; return false; };
+  });
+  await page.getByRole('button', {name:'Bookmarks',exact:true}).click();
+  const allow = page.getByRole('button', {name:'Allow bookmark access'});
+  await allow.waitFor();
+  assert.equal(await page.locator('body').getAttribute('data-requested'), null);
+  await allow.click();
+  await page.getByRole('alert').filter({hasText:'Bookmark access was not granted.'}).waitFor();
+  await page.getByRole('button', {name:'Notes',exact:true}).click();
+  await page.locator('#initialize-notes').waitFor();
+});

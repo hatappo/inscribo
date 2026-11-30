@@ -65,6 +65,10 @@ The small ring beside the count shows the matching proportion and spins while re
 
 Search is hidden when the selected All/This page scope contains no notes. A zero-result search within a nonempty scope keeps the input visible so the filter can be cleared.
 
+## Browse bookmarks
+
+Open **Bookmarks** to browse your Chrome bookmark bar. Each card previews up to four items in a folder. Open a link directly, select a folder to see all its contents, or use the path above the folder name to go back. Search matches titles and URLs throughout the current folder and shows the containing path. Use **Manage bookmarks** to organize the folder in Chrome.
+
 ## Settings
 
 The interface, context menus, and page controls support English, Spanish, Japanese, Latin, and Simplified Chinese. **Automatic** follows the browser's ordered language preferences, falling back to English. Chinese regional variants currently use Simplified Chinese. Manual selection takes precedence. Options use stable language-code order: en, es, ja, la, zh.
@@ -100,7 +104,7 @@ To move from the original extension, first use its bookmark-storage version to m
 - `sidePanel`, `storage`, `contextMenus`, `activeTab`, and `scripting` provide the editor and page UI.
 - `favicon` loads Chrome-managed icons via its internal `/_favicon/` resource. Text Fragments are omitted; no external favicon service or extension image cache is used.
 - HTTP(S) access restores notes automatically. Scripts are registered only for sites with saved notes and unregistered in hidden mode.
-- Optional `bookmarks` permission is requested on explicit save/migration. Chrome grants general bookmark access; Inscribo limits note writes to its chosen folder.
+- Optional `bookmarks` permission is requested when you allow bookmark browsing or initialize note storage. Chrome grants general bookmark access; Inscribo limits note writes to its chosen folder.
 - Content scripts receive only their current page's notes. Extension storage is restricted to trusted contexts. Page scripts cannot save via `postMessage` or synthetic UI clicks. Page controls can edit only existing notes on their own top-level page. New page notes additionally require a native context-menu intent, bound to the tab, document and exact anchor for 30 minutes. Saving or cancelling consumes it; a different document cannot reuse it.
 - Notes are plain text in a style-isolated overlay. Visible notes remain part of the page DOM and are not secret from that page.
 - No analytics, remote API, iframe, or third-party service is used.

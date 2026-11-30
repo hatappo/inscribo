@@ -1,6 +1,21 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "Bookmarks": "Bookmarks",
+  "All bookmarks": "All bookmarks",
+  "Untitled folder": "Untitled folder",
+  "Open this item in Chrome’s bookmark manager.": "Open this item in Chrome’s bookmark manager.",
+  "Could not open the bookmark. Please try again.": "Could not open the bookmark. Please try again.",
+  "Allow access to browse your Chrome bookmarks.": "Allow access to browse your Chrome bookmarks.",
+  "Allow bookmark access": "Allow bookmark access",
+  "Could not load bookmarks.": "Could not load bookmarks.",
+  "Folder path": "Folder path",
+  "Search bookmarks in this folder": "Search bookmarks in this folder",
+  "No matching bookmarks.": "No matching bookmarks.",
+  "Show more results": "Show more results",
+  "View folder": "View folder",
+  "This folder is empty.": "This folder is empty.",
+  "Loading bookmarks…": "Loading bookmarks…",
   "Inscribo": "Inscribo",
   "Personal notes on any web page, saved in your Chrome bookmarks.": "Personal notes on any web page, saved in your Chrome bookmarks.",
   "Open Inscribo": "Open Inscribo",

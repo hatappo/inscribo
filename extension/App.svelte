@@ -4,6 +4,7 @@
   import { browser } from 'wxt/browser';
   import { i18n, type LanguagePreference } from './i18n.js';
   import {createTutorialState} from './comments/onboarding-state';
+  import BookmarkLibrary from './BookmarkLibrary.svelte';
   import CommentsPanel from './CommentsPanel.svelte';
   import NoteSettings from './NoteSettings.svelte';
   import BrandMark from './BrandMark.svelte';
@@ -32,6 +33,8 @@
   }
   let noteData = $state<NoteData | null>(null);
   let draft = $state<CommentDraft | null>(null), settingsOpen = $state(false);
+  let screen = $state<'notes' | 'bookmarks'>('notes');
+  let bookmarkFolder = $state(''), bookmarkQuery = $state('');
   let preference = $state<LanguagePreference>('auto'), languageBusy = $state(false), languageError = $state('');
   const language = $derived(i18n.resolve(preference, navigator.languages));
   const t = (key: string) => i18n.t(key, language);
@@ -70,7 +73,7 @@
       if (area === 'local' && changes.languagePreference) { languageChanged = true; preference = i18n.preference(changes.languagePreference.newValue); }
       if (area !== 'session') return;
       if (changes.privacyMode) { privacyChanged = true; privacyMode = changes.privacyMode.newValue === true; privacyReady = true; }
-      if (changes.commentDraft) { draftChanged = true; draft = changes.commentDraft.newValue as CommentDraft | null ?? null; settingsOpen = false; }
+      if (changes.commentDraft) { draftChanged = true; draft = changes.commentDraft.newValue as CommentDraft | null ?? null; settingsOpen = false; if (draft) screen = 'notes'; }
     };
     browser.storage.onChanged.addListener(sync);
     void browser.storage.local.get('languagePreference').then(saved => {
@@ -91,7 +94,16 @@
 
 <div class="panel-content" class:concealed>
   <div class="panel-body" inert={concealed} aria-hidden={concealed}>
-    <div class="notes-screen" hidden={settingsOpen}><CommentsPanel {t} {notify} {draft} {tutorial} visible={!settingsOpen && !concealed} onsettings={openSettings} ondata={data => noteData = data} /></div>
+    {#if !settingsOpen}
+      <nav class="panel-views" aria-label={t('Inscribo')}>
+        <button aria-pressed={screen === 'notes'} onclick={() => screen = 'notes'}>{t('Page comments')}</button>
+        <button aria-pressed={screen === 'bookmarks'} onclick={() => screen = 'bookmarks'}>{t('Bookmarks')}</button>
+      </nav>
+    {/if}
+    <div class="notes-screen" hidden={settingsOpen || screen !== 'notes'}><CommentsPanel {t} {notify} {draft} {tutorial} visible={screen === 'notes' && !settingsOpen && !concealed} onsettings={openSettings} ondata={data => noteData = data} /></div>
+    {#if screen === 'bookmarks' && !settingsOpen && !concealed}
+      <BookmarkLibrary {t} bind:folderId={bookmarkFolder} bind:query={bookmarkQuery} />
+    {/if}
     {#if settingsOpen}
       <main id="settings">
         <div class="settings-title-row"><h1>{t('Settings')}</h1><button class="btn icon-button" aria-label={t('Close settings')} onclick={() => settingsOpen = false}>×</button></div>
@@ -142,6 +154,10 @@
 {/snippet}
 
 <style>
+  .panel-views{display:flex;gap:18px;flex:none;padding:0 16px;border-bottom:1px solid var(--color-surface-200-800)}
+  .panel-views button{padding:10px 1px 8px;border-bottom:2px solid transparent;font-weight:600;color:var(--color-surface-600-400);cursor:pointer}
+  .panel-views button[aria-pressed=true]{border-color:var(--inscribo-ink);color:var(--note-text)}
+
   :global(.panel-toasts){width:min(340px,calc(100vw - 24px));z-index:90}
   :global(.panel-toast){padding:12px 14px;border:1px solid var(--color-surface-300-700);border-radius:8px;box-shadow:0 6px 24px #0002;color:var(--note-text);font-size:12px;gap:12px}
   :global(.panel-toast [data-part=title]){font-size:12px;font-weight:500;line-height:1.5}

@@ -1,6 +1,21 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "Bookmarks": "书签",
+  "All bookmarks": "所有书签",
+  "Untitled folder": "未命名文件夹",
+  "Open this item in Chrome’s bookmark manager.": "请在 Chrome 书签管理器中打开此项目。",
+  "Could not open the bookmark. Please try again.": "无法打开书签，请重试。",
+  "Allow access to browse your Chrome bookmarks.": "请允许访问以浏览 Chrome 书签。",
+  "Allow bookmark access": "允许访问书签",
+  "Could not load bookmarks.": "无法加载书签。",
+  "Folder path": "文件夹路径",
+  "Search bookmarks in this folder": "搜索此文件夹中的书签",
+  "No matching bookmarks.": "没有匹配的书签。",
+  "Show more results": "显示更多结果",
+  "View folder": "打开文件夹",
+  "This folder is empty.": "此文件夹为空。",
+  "Loading bookmarks…": "正在加载书签…",
   "Inscribo": "Inscribo",
   "Personal notes on any web page, saved in your Chrome bookmarks.": "在任意网页上添加私人笔记，保存到 Chrome 书签中。",
   "Open Inscribo": "打开 Inscribo",

@@ -1,0 +1,89 @@
+import {browser, type Browser} from 'wxt/browser';
+import {readable} from 'svelte/store';
+
+export type BookmarkNode = Browser.bookmarks.BookmarkTreeNode;
+
+export function* descendants(folder: BookmarkNode): Generator<BookmarkNode> {
+  const stack = [...(folder.children ?? [])].reverse();
+  while (stack.length) {
+    const node = stack.pop()!;
+    yield node;
+    const children = node.children ?? [];
+    for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]!);
+  }
+}
+
+type Library = {state: 'loading' | 'permission' | 'error'} | {state: 'ready'; root: BookmarkNode};
+
+export function createBookmarkLibrary() {
+  let retry = () => {};
+  const store = readable<Library>({state: 'loading'}, set => {
+    let version = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    let stopWatching: (() => void) | undefined;
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(() => { void load(); }, 80);
+    }
+    async function load() {
+      const request = ++version;
+      try {
+        const allowed = await browser.permissions.contains({permissions: ['bookmarks']});
+        if (version !== request) return;
+        if (!allowed) { set({state: 'permission'}); return; }
+        if (!stopWatching) {
+          const bookmarks = browser.bookmarks;
+          const events = [bookmarks.onCreated, bookmarks.onChanged, bookmarks.onMoved,
+            bookmarks.onRemoved, bookmarks.onChildrenReordered, bookmarks.onImportEnded];
+          for (const event of events) event.addListener(schedule);
+          stopWatching = () => { for (const event of events) event.removeListener(schedule); };
+        }
+        const [root] = await browser.bookmarks.getTree();
+        if (request === version) set(root ? {state: 'ready', root} : {state: 'error'});
+      } catch { if (request === version) set({state: 'error'}); }
+    }
+    function removed(change: {permissions?: string[]}) {
+      if (!change.permissions?.includes('bookmarks')) return;
+      version++;
+      clearTimeout(timer);
+      set({state: 'permission'});
+      stopWatching?.();
+      stopWatching = undefined;
+    }
+    function added(change: {permissions?: string[]}) {
+      if (change.permissions?.includes('bookmarks')) void load();
+    }
+    browser.permissions.onAdded.addListener(added);
+    browser.permissions.onRemoved.addListener(removed);
+    retry = load;
+    void load();
+    return () => {
+      version++;
+      clearTimeout(timer);
+      stopWatching?.();
+      browser.permissions.onAdded.removeListener(added);
+      browser.permissions.onRemoved.removeListener(removed);
+      retry = () => {};
+    };
+  });
+  return {subscribe: store.subscribe, retry: () => retry()};
+}
+
+export function folderTrail(folder: BookmarkNode, folders: Map<string, BookmarkNode>) {
+  const trail = [];
+  let node: BookmarkNode | undefined = folder;
+  while (node) {
+    trail.push(node);
+    node = node.parentId ? folders.get(node.parentId) : undefined;
+  }
+  return trail.reverse();
+}
+
+export function linkKind(url: string) {
+  try {
+    const scheme = new URL(url).protocol;
+    if (scheme === 'https:' || scheme === 'http:') return 'web';
+    if (scheme === 'chrome:' || scheme === 'file:') return 'browser';
+  } catch { /* Keep malformed bookmarks visible as plain text. */ }
+  return 'unsupported';
+}

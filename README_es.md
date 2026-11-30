@@ -65,6 +65,10 @@ El pequeño círculo junto al recuento muestra la proporción de coincidencias y
 
 La búsqueda se oculta si el ámbito All/This page no contiene notas. Si una búsqueda no encuentra coincidencias dentro de un ámbito con notas, el campo permanece visible para borrar el filtro.
 
+## Explorar marcadores
+
+Abre **Marcadores** para ver la barra de marcadores de Chrome. Cada tarjeta muestra los primeros cuatro elementos de la carpeta. Puedes abrir un enlace directamente, entrar en una carpeta para verla entera o volver mediante la ruta superior. La búsqueda incluye títulos y URL de toda la carpeta y sus subcarpetas, y muestra la ruta de cada resultado. Para organizar la carpeta, abre el administrador de marcadores de Chrome.
+
 ## Ajustes
 
 La interfaz, los menús contextuales y los controles de página están disponibles en inglés, español, japonés, latín y chino simplificado. **Automático** sigue las preferencias ordenadas del navegador y usa inglés si ninguna es compatible. Actualmente las variantes regionales del chino usan chino simplificado. La selección manual tiene prioridad. Las opciones siguen el orden de códigos: en, es, ja, la, zh.
@@ -100,7 +104,7 @@ Para migrar desde la extensión original, usa primero su versión con almacenami
 - `sidePanel`, `storage`, `contextMenus`, `activeTab` y `scripting` proporcionan el editor y la interfaz en páginas.
 - `favicon` carga iconos gestionados por Chrome mediante su recurso interno `/_favicon/`, sin Text Fragments, servicio externo ni caché propia de imágenes.
 - El acceso HTTP(S) restaura notas automáticamente. Los scripts solo se registran en sitios con notas guardadas y se retiran en modo oculto.
-- El permiso opcional `bookmarks` se solicita al guardar o migrar explícitamente. Chrome permite acceso general a marcadores; Inscribo limita las escrituras de notas a la carpeta elegida.
+- El permiso opcional `bookmarks` se solicita al permitir la consulta de marcadores o al inicializar la carpeta de notas. Chrome permite acceso general a marcadores; Inscribo limita las escrituras de notas a la carpeta elegida.
 - Los scripts de contenido solo reciben notas de su página. El almacenamiento se restringe a contextos de confianza de la extensión. La página no puede guardar mediante `postMessage` ni clics sintéticos. Sus controles solo editan notas existentes de su propia página principal. Crear una nota requiere además una autorización del menú contextual nativo, limitada a la pestaña, documento y selección durante 30 minutos. Guardar o cancelar la consume; otro documento no puede reutilizarla.
 - Las notas son texto plano en una capa con estilos aislados. Las notas visibles forman parte del DOM y no son secretas para la página.
 - No se usan analíticas, API remotas, iframes ni servicios de terceros.

@@ -1,6 +1,21 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "Bookmarks": "Paginae signatae",
+  "All bookmarks": "Omnes paginae signatae",
+  "Untitled folder": "Scrinium sine titulo",
+  "Open this item in Chrome’s bookmark manager.": "Hoc elementum in administratore paginarum signatarum Chrome aperi.",
+  "Could not open the bookmark. Please try again.": "Pagina signata aperiri non potuit. Iterum conare.",
+  "Allow access to browse your Chrome bookmarks.": "Aditum permitte ut paginas signatas Chrome inspicias.",
+  "Allow bookmark access": "Aditum ad paginas signatas permitte",
+  "Could not load bookmarks.": "Paginae signatae legi non potuerunt.",
+  "Folder path": "Iter scrinii",
+  "Search bookmarks in this folder": "Paginas signatas in hoc scrinio quaere",
+  "No matching bookmarks.": "Nullae paginae signatae congruunt.",
+  "Show more results": "Plura inventa ostende",
+  "View folder": "Scrinium aperi",
+  "This folder is empty.": "Hoc scrinium vacuum est.",
+  "Loading bookmarks…": "Paginae signatae leguntur…",
   "Inscribo": "Inscribo",
   "Personal notes on any web page, saved in your Chrome bookmarks.": "Notae privatae in qualibet pagina interretiali, inter notas librarias Chrome servatae.",
   "Open Inscribo": "Inscribo aperire",

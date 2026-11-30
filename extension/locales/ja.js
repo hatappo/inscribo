@@ -1,6 +1,21 @@
 // Stable message keys; plain-text UI translations.
 /** @type {Record<string, string>} */
 const messages = {
+  "Bookmarks": "ブックマーク",
+  "All bookmarks": "すべてのブックマーク",
+  "Untitled folder": "無題のフォルダ",
+  "Open this item in Chrome’s bookmark manager.": "この項目は Chrome のブックマーク マネージャーで開けます。",
+  "Could not open the bookmark. Please try again.": "ブックマークを開けませんでした。もう一度お試しください。",
+  "Allow access to browse your Chrome bookmarks.": "Chrome のブックマークを表示するにはアクセスを許可してください。",
+  "Allow bookmark access": "ブックマークへのアクセスを許可",
+  "Could not load bookmarks.": "ブックマークを読み込めませんでした。",
+  "Folder path": "フォルダの場所",
+  "Search bookmarks in this folder": "このフォルダ以下を検索",
+  "No matching bookmarks.": "一致するブックマークはありません。",
+  "Show more results": "さらに表示",
+  "View folder": "フォルダを開く",
+  "This folder is empty.": "このフォルダは空です。",
+  "Loading bookmarks…": "ブックマークを読み込み中…",
   "Inscribo": "Inscribo",
   "Personal notes on any web page, saved in your Chrome bookmarks.": "ウェブページの好きな場所に自分だけのノートを。Chromeのブックマークに保存します。",
   "Open Inscribo": "Inscribo を開く",
