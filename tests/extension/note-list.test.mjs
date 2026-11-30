@@ -46,6 +46,43 @@ test('List scope follows the active page; exports and folder access live only in
   await panel.screenshot({path:'/tmp/inscribo-scoped-list.png'});
 });
 
+test('This page and its badge group hash routes while opening notes at the saved route', {timeout:40000}, async t => {
+  const {panel, worker, page, tabId, context} = await setup(t);
+  const base = fixtureUrl + '?document=1';
+  const quote = ':~:text=a%20thoughtful%20comment';
+  const inboxNote = base + '#/inbox' + quote;
+  const sentNote = base + '#/sent' + quote;
+  await page.goto(base + '#/inbox');
+  await panel.evaluate(async entries => {
+    const {commentBookmarkFolderId:parentId} = await chrome.storage.local.get('commentBookmarkFolderId');
+    for (const [url, title] of entries) await chrome.bookmarks.create({parentId, url, title});
+  }, [[inboxNote, 'Inbox note'], [sentNote, 'Sent note'], [fixtureUrl + '?document=2#/inbox' + quote, 'Other document']]);
+  await worker.evaluate(tabId => chrome.tabs.update(tabId, {active:true}), tabId);
+  await panel.locator('#note-scope-page').click();
+  await panel.getByText(base, {exact:true}).waitFor();
+  await panel.waitForFunction(() => document.querySelectorAll('.comment-row').length === 2);
+  assert.deepEqual((await panel.locator('.comment-preview').allTextContents()).sort(), ['Inbox note','Sent note']);
+  await panel.waitForFunction(async id => (await chrome.action.getBadgeText({tabId:id})) === '2', tabId);
+
+  // The same quote occurs in both routes. Only the note for this route is rendered.
+  await selectMode(panel,'expanded');
+  await page.locator('.bubble:visible').filter({hasText:'Inbox note'}).waitFor();
+  assert.equal(await page.locator('.bubble:visible').count(),1);
+  const opened = context.waitForEvent('page');
+  await panel.locator('.comment-list li').filter({hasText:'Sent note'}).getByRole('link',{name:'Open note on page'}).click();
+  const target = await opened;
+  await target.waitForURL(sentNote);
+  await target.locator('.bubble:visible').filter({hasText:'Sent note'}).waitFor();
+  assert.equal(await target.locator('.bubble:visible').count(),1);
+  await target.getByRole('button',{name:'Edit',exact:true}).click();
+  await target.locator('.bubble textarea').fill('Edited sent note');
+  await target.getByRole('button',{name:'Save note',exact:true}).click();
+  await target.locator('.bubble .body').filter({hasText:'Edited sent note'}).waitFor();
+  const saved = await storedBookmarks(panel);
+  assert.equal(saved.find(node => node.url === sentNote)?.title,'Edited sent note');
+  assert.equal(saved.find(node => node.url === inboxNote)?.title,'Inbox note');
+});
+
 test('Opening a saved note reveals only that note after hidden mode and consumes the intent', {timeout:40000}, async t => {
   const {panel,context,worker,page}=await setup(t);
   await panel.evaluate(async()=>{

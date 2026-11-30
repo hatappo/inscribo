@@ -15,7 +15,7 @@
   import NoteSearch from './NoteSearch.svelte';
   import {splitNoteTags, filterTags, tagSuggestions} from './comments/tags';
   import { browser } from 'wxt/browser';
-  import { pageKey, quoteLabel, type PageComment } from './comments/anchor';
+  import { noteListPageKey, pageKey, quoteLabel, type PageComment } from './comments/anchor';
   import type { CommentStorageState, FolderChoice } from './comments/bookmark-store';
   import type { CommentDraft } from './comments/background';
   let { t, notify, draft, ondata, onsettings, tutorial, visible }: { t: (key: string) => string; notify: (message: string) => void; draft: CommentDraft | null; tutorial: TutorialState; visible: boolean; ondata: (data: NoteData) => void; onsettings: () => void } = $props();
@@ -118,7 +118,7 @@
       const [tab] = await browser.tabs.query({active: true, currentWindow: true});
       if (version !== tabVersion) return;
       currentTabId = tab?.id;
-      try { currentUrl = tab?.url ? pageKey(tab.url) : ''; } catch { currentUrl = ''; }
+      try { currentUrl = tab?.url ? noteListPageKey(tab.url) : ''; } catch { currentUrl = ''; }
     } catch { if (version === tabVersion) { currentUrl = ''; currentTabId = undefined; } }
   }
   async function openNote(event: MouseEvent, url: string) {
