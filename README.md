@@ -50,7 +50,7 @@ Opening a note replaces the list with its detail editor. **Back to notes** resto
 
 On the page, a marker opens a popover with edit, delete, and global display controls. Deletion requires confirmation; only Delete and Cancel remain during confirmation. In-page drafts survive page reindexing; conflicting edits are rejected. While editing or saving, Close and visibility controls are hidden; Save and Cancel return to the usual controls after saving or cancelling. Use the footer or **Show notes on this page** to restore hidden notes.
 
-The lightbulb hides only the side panel with one click and restores it with a double-click. It does not hide notes on the web page.
+The eye button hides only the side panel with one click and restores it with a double-click. It does not hide notes on the web page.
 
 ## Browse the list
 

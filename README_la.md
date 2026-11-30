@@ -50,7 +50,7 @@ Nota aperta, editor eius loco indicis monstratur. **Redi ad notas** ambitum et l
 
 In pagina signum editorem, deletionem et moderamina visibilitatis aperit. Deletione confirmanda, tantum Delete et Cancel apparent. Schedae durante indice renovato servantur; emendationes inter se repugnantes reiciuntur. Dum emendas vel servas, clausura et moderamina visibilitatis occultantur; tantum Save et Cancel manent. Post servationem vel cancellationem moderamina solita redeunt. Notas occultas per pedem aut **Ostende notas huius paginae** restitue.
 
-Lucerna uno pulsu solam tabulam lateralem celat, duobus restituit. Notas in ipsa pagina non celat.
+Puga oculi uno pulsu solam tabulam lateralem celat, duobus restituit. Notas in ipsa pagina non celat.
 
 ## Indicem inspicere
 

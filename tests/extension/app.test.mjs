@@ -68,7 +68,9 @@ test('Blackout persists and synchronizes; one click hides and two restore withou
   const {page,context}=await openPanel(t);
   await page.evaluate(()=>chrome.storage.session.set({commentDraft:{url:'https://example.test/#:~:text=quote',title:'Title',requestId:crypto.randomUUID()}}));
   await page.getByLabel('Note',{exact:true}).fill('Sensitive draft');
+  assert.equal(await page.locator('#privacy-toggle svg circle').count(),1);
   await page.locator('#privacy-toggle').click();assert.equal(await page.locator('.panel-body').isVisible(),false);
+  assert.equal(await page.locator('#privacy-toggle svg circle').count(),0);
   const other=await context.newPage();await other.goto(page.url());await other.waitForFunction(()=>!document.querySelector('#privacy-toggle')?.disabled);
   assert.equal(await other.locator('.panel-body').isVisible(),false);
   await other.locator('#privacy-toggle').click();assert.equal(await other.locator('.panel-body').isVisible(),false);

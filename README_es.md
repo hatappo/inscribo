@@ -50,7 +50,7 @@ Al abrir una nota, su editor sustituye la lista. **Volver a las notas** recupera
 
 En la página, el marcador abre edición, eliminación y controles globales. Al confirmar la eliminación solo aparecen Eliminar y Cancelar. Los borradores sobreviven al reindexado y se rechazan las ediciones en conflicto. Durante la edición o el guardado se ocultan Cerrar y los controles de visibilidad; solo quedan Guardar y Cancelar. Los controles habituales vuelven al guardar o cancelar. Usa el pie o **Mostrar notas en esta página** para recuperar las notas ocultas.
 
-La bombilla oculta solo el panel lateral con un clic y lo restaura con doble clic. No oculta las notas de la página web.
+El botón con el icono de ojo oculta solo el panel lateral con un clic y lo restaura con doble clic. No oculta las notas de la página web.
 
 ## Explorar la lista
 

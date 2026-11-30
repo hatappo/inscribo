@@ -18,8 +18,8 @@
   const homepage = browser.runtime.getManifest().homepage_url;
   const issuesUrl = homepage && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(homepage) ? homepage + '/issues' : null;
   import settingsIcon from './assets/settings.svg?raw';
-  import lightbulbIcon from './assets/lightbulb.svg?raw';
-  import lightbulbOffIcon from './assets/lightbulb-off.svg?raw';
+  import eyeIcon from './assets/eye.svg?raw';
+  import eyeClosedIcon from './assets/eye-closed.svg?raw';
 
   const toaster = createToaster({placement: 'bottom', duration: 4000, max: 2, offsets: {bottom: '60px', top: '12px', left: '12px', right: '12px'}});
   function notify(message: string) { if (!concealed) toaster.info({id: message, title: message}); }
@@ -127,8 +127,7 @@
       <Hint text={privacyLabel} disabled={!privacyReady} triggerId="privacy-toggle">
         {#snippet children(attributes)}
           <button {...tooltipAttributes(attributes)} id="privacy-toggle" class="btn icon-button" disabled={!privacyReady || privacyBusy} aria-label={privacyLabel} onclick={togglePrivacy}>
-            <span class="privacy-current">{@html privacyMode ? lightbulbOffIcon : lightbulbIcon}</span>
-            <span class="privacy-action" aria-hidden="true">{@html privacyMode ? lightbulbIcon : lightbulbOffIcon}</span>
+            {@html concealed ? eyeClosedIcon : eyeIcon}
           </button>
         {/snippet}
       </Hint>

@@ -18,7 +18,7 @@ No account, payment, API key or external backend is required.
    the title is the note; the URL contains its Text Fragment.
 8. Settings also contains HTML export/import, refresh, language and custom markers.
    Import shows a preview before writing and requires a choice for conflicting text.
-9. The lightbulb blacks out the side panel with one click. Double-click to restore.
+9. The eye button blacks out the side panel with one click. Double-click to restore.
    This does not hide notes on the web page; use the note-display control for that.
 
 The screenshots use fictional notes and a locally served demonstration article.
