@@ -50,7 +50,7 @@ Nota aperta, editor eius loco indicis monstratur. **Redi ad notas** ambitum et l
 
 In pagina signum editorem, deletionem et moderamina visibilitatis aperit. Deletione confirmanda, tantum Delete et Cancel apparent. Schedae durante indice renovato servantur; emendationes inter se repugnantes reiciuntur. Dum emendas vel servas, clausura et moderamina visibilitatis occultantur; tantum Save et Cancel manent. Post servationem vel cancellationem moderamina solita redeunt. Notas occultas per pedem aut **Ostende notas huius paginae** restitue.
 
-Puga oculi uno pulsu solam tabulam lateralem celat, duobus restituit. Notas in ipsa pagina non celat.
+In capite tabulae sunt bullae ad renovandum, tabulam celandam et optiones aperiendas. Puga oculi uno pulsu solam tabulam lateralem celat, duobus restituit. Notas in ipsa pagina non celat.
 
 ## Indicem inspicere
 
@@ -67,7 +67,7 @@ Quaestio celatur si in ambitu All/This page nulla nota est. Si quaestio in ambit
 
 ## Paginas signatas inspicere
 
-Elige **Paginae signatae** ut seriem paginarum signatarum Chrome inspicias. Quaeque tabella prima quattuor elementa scrinii ostendit. Nexum statim aperire potes, nomen scrinii eligere ut omnia eius elementa videas, vel per iter supra nomen redire. Quaesitio titulos et inscriptiones in scrinio eiusque scriniis interioribus invenit atque locum cuiusque paginae ostendit. Mutationes in Chrome sponte apparent. Iuxta nomen scrinii **Renovare** elige ut paginae signatae denuo legantur, servatis scrinio et verbis quaesitis. Ad scrinium ordinandum administratorem paginarum signatarum Chrome aperi.
+Elige **Paginae signatae** ut seriem paginarum signatarum Chrome inspicias. Quaeque tabella prima quattuor elementa scrinii ostendit. Nexum statim aperire potes, nomen scrinii eligere ut omnia eius elementa videas, vel per iter supra nomen redire. Quaesitio titulos et inscriptiones in scrinio eiusque scriniis interioribus invenit atque locum cuiusque paginae ostendit. Mutationes in Chrome sponte apparent. In capite tabulae **Renovare** elige ut notae et paginae signatae denuo legantur, servatis scrinio et verbis quaesitis. Ad scrinium ordinandum administratorem paginarum signatarum Chrome aperi.
 
 ## Optiones
 
@@ -81,9 +81,9 @@ Imaginem eligere et pictogramma eligere sunt bullae iconum iuxta positae cum exp
 
 Unum pictogramma inserere quoque potes, etiam coniunctum vel vexillum. In hoc instrumento in PNG 128 × 128 convertitur; species a fonte pictogrammatum pendet. Signo notae mutato, tria symbola visibilitatis non mutantur.
 
-Bullae iconum explicationes ostendunt. Renovare notas cum signaculis Chrome componit; Importare HTML legit, Exportare HTML scribit.
+Bullae iconum explicationes ostendunt. Importare HTML legit, Exportare HTML scribit.
 
-**Repositorium notarum** nexum ad archivum, **Renovare**, **Exportare** et **Importare** continet. `inscribo-bookmarks.html` forma Netscape cum Chrome congruente omnia signacula archivi electi, subarchiva etiam vacua, nexus ordinarios, titulos et URL Text Fragment servat. Filtra indicis exportationem non mutant. Optiones et icones propriae non includuntur. Notae locales priores, si supersunt, etiam ut HTML exportari possunt.
+**Repositorium notarum** nexum ad archivum, **Exportare** et **Importare** continet. `inscribo-bookmarks.html` forma Netscape cum Chrome congruente omnia signacula archivi electi, subarchiva etiam vacua, nexus ordinarios, titulos et URL Text Fragment servat. Filtra indicis exportationem non mutant. Optiones et icones propriae non includuntur. Notae locales priores, si supersunt, etiam ut HTML exportari possunt.
 
 Ante importationem mutationes recognoscuntur, deinde in archivum praesens coniunguntur. Exportationes Inscribo continentiam restituunt sine altero archivo externo; alia HTML hierarchiam supremam retinent. Subarchiva eiusdem nominis iterum adhibentur. Eadem URL eodem titulo in toto archivo praetermittitur. Textu diverso, electio expressa requiritur; initio textus exstans servatur. Substitutio signaculum non movet. Plura signacula destinata eiusdem URL numquam superscribuntur. Si signacula post inspectionem mutantur, documentum iterum elige. Defectu quaedam mutationes servatae esse possunt; inspectione et conatu repetitis exemplaria eadem praetermittuntur. Limites sunt 5 MB, 5 000 elementa et 32 gradus. URL scriptoriae, data et non acceptae praetermittuntur. HTML iners legitur, nec exsequitur nec in paginam inseritur. Nova signacula tempus creationis praesentis accipiunt. JSON neque importatur neque exportatur.
 

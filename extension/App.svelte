@@ -4,6 +4,9 @@
   import { browser } from 'wxt/browser';
   import { i18n, type LanguagePreference } from './i18n.js';
   import {createTutorialState} from './comments/onboarding-state';
+  import {createBookmarkLibrary} from './bookmark-library';
+  import IconAction from './IconAction.svelte';
+  import refreshIcon from './assets/refresh-cw.svg?raw';
   import BookmarkLibrary from './BookmarkLibrary.svelte';
   import CommentsPanel from './CommentsPanel.svelte';
   import NoteSettings from './NoteSettings.svelte';
@@ -43,6 +46,36 @@
   let privacyMode = $state(true), privacyReady = $state(false), privacyBusy = $state(false), privacyError = $state('');
   let lastPrivacyClick: number | undefined;
   const concealed = $derived(!privacyReady || privacyMode);
+  const library = createBookmarkLibrary();
+  let refreshing = $state(false), refreshAttempted = $state(false), noteRefreshFailed = $state(false);
+  const bookmarkViewOpen = $derived(screen === 'bookmarks' && !settingsOpen && !concealed);
+  const refreshError = $derived.by(() => {
+    if (!refreshAttempted || refreshing) return '';
+    if (noteRefreshFailed) return 'Could not refresh notes. Please try again.';
+    if (bookmarkViewOpen) return '';
+    if ($library.state === 'permission') return 'Allow access to browse your Chrome bookmarks.';
+    if ($library.state === 'error') return 'Could not load bookmarks.';
+    return '';
+  });
+  $effect(() => {
+    if (!concealed) return () => library.reset();
+  });
+  async function refreshAll() {
+    if (refreshing || concealed) return;
+    refreshing = true;
+    refreshAttempted = true;
+    try {
+      const [notes, bookmarks] = await Promise.allSettled([
+        browser.runtime.sendMessage({type: 'inscribo:comments', operation: 'refresh'}),
+        library.refresh()
+      ]);
+      if (concealed) return;
+      noteRefreshFailed = notes.status === 'rejected' || !notes.value?.ok;
+      if (!noteRefreshFailed && bookmarks.status === 'fulfilled' && bookmarks.value && $library.state === 'ready') {
+        notify('Notes and bookmarks refreshed.');
+      }
+    } finally { refreshing = false; }
+  }
   const privacyLabel = $derived(t(privacyMode ? 'Double-click to show content' : 'Click to hide content'));
   async function togglePrivacy(event: MouseEvent) {
     if (!privacyReady || privacyBusy) return;
@@ -92,17 +125,34 @@
 </script>
 
 
+<header class="panel-header" class:concealed>
+  <nav class="panel-views" aria-label={t('Inscribo')} inert={concealed} aria-hidden={concealed}>
+    <button aria-pressed={!settingsOpen && screen === 'notes'} onclick={() => { screen = 'notes'; settingsOpen = false; }}>{t('Page comments')}</button>
+    <button aria-pressed={!settingsOpen && screen === 'bookmarks'} onclick={() => { screen = 'bookmarks'; settingsOpen = false; }}>{t('Bookmarks')}</button>
+  </nav>
+  <div class="header-actions">
+    <IconAction id="refresh-bookmarks" label={t('Refresh')} hint={t('Refresh notes and bookmarks')} icon={refreshIcon} disabled={concealed} busy={refreshing} onclick={refreshAll} />
+    <Hint text={privacyLabel} disabled={!privacyReady} triggerId="privacy-toggle">
+      {#snippet children(attributes)}
+        <button {...tooltipAttributes(attributes)} id="privacy-toggle" class="btn icon-button" disabled={!privacyReady || privacyBusy} aria-label={privacyLabel} onclick={togglePrivacy}>
+          <span class="privacy-current" aria-hidden="true">{@html concealed ? eyeClosedIcon : eyeIcon}</span>
+          <span class="privacy-action" aria-hidden="true">{@html concealed ? eyeIcon : eyeClosedIcon}</span>
+        </button>
+      {/snippet}
+    </Hint>
+    <Hint text={t('Inscribo settings')} disabled={concealed || settingsOpen} triggerId="settings-toggle">
+      {#snippet children(attributes)}
+        <button {...tooltipAttributes(attributes)} id="settings-toggle" class="btn icon-button" disabled={concealed} aria-pressed={settingsOpen} aria-label={t('Inscribo settings')} onclick={() => { if (settingsOpen) settingsOpen = false; else openSettings(); }}>{@html settingsIcon}</button>
+      {/snippet}
+    </Hint>
+  </div>
+</header>
 <div class="panel-content" class:concealed>
   <div class="panel-body" inert={concealed} aria-hidden={concealed}>
-    {#if !settingsOpen}
-      <nav class="panel-views" aria-label={t('Inscribo')}>
-        <button aria-pressed={screen === 'notes'} onclick={() => screen = 'notes'}>{t('Page comments')}</button>
-        <button aria-pressed={screen === 'bookmarks'} onclick={() => screen = 'bookmarks'}>{t('Bookmarks')}</button>
-      </nav>
-    {/if}
+    {#if refreshError}<p class="refresh-error error" role="alert">{t(refreshError)}</p>{/if}
     <div class="notes-screen" hidden={settingsOpen || screen !== 'notes'}><CommentsPanel {t} {notify} {draft} {tutorial} visible={screen === 'notes' && !settingsOpen && !concealed} onsettings={openSettings} ondata={data => noteData = data} /></div>
-    {#if screen === 'bookmarks' && !settingsOpen && !concealed}
-      <BookmarkLibrary {t} {notify} bind:folderId={bookmarkFolder} bind:query={bookmarkQuery} />
+    {#if bookmarkViewOpen}
+      <BookmarkLibrary {t} {library} bind:folderId={bookmarkFolder} bind:query={bookmarkQuery} />
     {/if}
     {#if settingsOpen}
       <main id="settings">
@@ -136,26 +186,22 @@
     <AppBar.Headline class="footer-content"><BrandMark {t} {concealed} /></AppBar.Headline>
     <AppBar.Trail class="footer-actions">
       <CommentVisibility {t} {concealed} ontutorialwarning={() => tutorial.warn()} />
-      <Hint text={privacyLabel} disabled={!privacyReady} triggerId="privacy-toggle">
-        {#snippet children(attributes)}
-          <button {...tooltipAttributes(attributes)} id="privacy-toggle" class="btn icon-button" disabled={!privacyReady || privacyBusy} aria-label={privacyLabel} onclick={togglePrivacy}>
-            <span class="privacy-current" aria-hidden="true">{@html concealed ? eyeClosedIcon : eyeIcon}</span>
-            <span class="privacy-action" aria-hidden="true">{@html concealed ? eyeIcon : eyeClosedIcon}</span>
-          </button>
-        {/snippet}
-      </Hint>
-      <Hint text={t('Inscribo settings')} disabled={concealed || settingsOpen} triggerId="settings-toggle">
-        {#snippet children(attributes)}
-          <button {...tooltipAttributes(attributes)} id="settings-toggle" class="btn icon-button" disabled={concealed} aria-pressed={settingsOpen} aria-label={t('Inscribo settings')} onclick={() => { if (settingsOpen) settingsOpen = false; else openSettings(); }}>{@html settingsIcon}</button>
-        {/snippet}
-      </Hint>
     </AppBar.Trail>
   </AppBar.Toolbar>
   {#if privacyError}<p class="privacy-error" role="alert">{t(privacyError)}</p>{/if}
 {/snippet}
 
 <style>
-  .panel-views{display:flex;gap:18px;flex:none;padding:0 16px;border-bottom:1px solid var(--color-surface-200-800)}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;padding:0 8px 0 16px;border-bottom:1px solid var(--color-surface-200-800);background:var(--color-surface-50-950)}
+  .panel-views,.header-actions{display:flex;align-items:center}
+  .panel-views{gap:14px}.header-actions{gap:2px;margin-inline-start:auto}
+  .header-actions :global(.note-action){width:32px;height:32px;padding:6px;color:var(--color-surface-600-400);border-radius:6px}
+  .header-actions :global(.note-action:hover:enabled){background:var(--color-surface-100-900);color:var(--note-text)}
+  .panel-header.concealed{background:#000;border-color:#000}
+  .panel-header.concealed nav,.panel-header.concealed :global(#refresh-bookmarks),.panel-header.concealed #settings-toggle{visibility:hidden}
+  .panel-header.concealed #privacy-toggle{color:#a3a3a3}
+  .refresh-error{margin:6px 16px}
+
   .panel-views button{padding:10px 1px 8px;border-bottom:2px solid transparent;font-weight:600;color:var(--color-surface-600-400);cursor:pointer}
   .panel-views button[aria-pressed=true]{border-color:var(--inscribo-ink);color:var(--note-text)}
 

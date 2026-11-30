@@ -7,7 +7,7 @@
 </script>
 <Hint text={hint} disabled={disabled || busy} triggerId={id}>
   {#snippet children(attributes)}
-    <button {...tooltipAttributes(attributes)} {id} type="button" class={`btn note-action ${className}`} class:danger class:busy aria-label={label} aria-busy={busy} disabled={disabled || busy} {onclick}>{@html icon}</button>
+    <button {...tooltipAttributes(attributes)} type="button" class={`btn note-action ${className}`} class:danger class:busy aria-label={label} aria-busy={busy} disabled={disabled || busy} {onclick}>{@html icon}</button>
   {/snippet}
 </Hint>
 <style>

@@ -32,7 +32,11 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
   await step().getByRole('heading',{name:'Initialize Inscribo',exact:true}).waitFor();
   assert.equal(await panel.locator('#notes-heading').count(),0);
   assert.equal(await panel.locator('#note-search').count(),0);
-  assert.equal(await panel.locator('header').count(),0);
+  const header = panel.getByRole('banner');
+  assert.equal((await header.boundingBox()).y,0);
+  for (const id of ['refresh-bookmarks','privacy-toggle','settings-toggle']) {
+    assert.equal(await header.locator('#'+id).isVisible(),true);
+  }
   const footer=panel.locator('footer.extension-footer');
   await footer.waitFor();
   assert.ok(Math.abs((await footer.boundingBox()).y+(await footer.boundingBox()).height-700)<1);

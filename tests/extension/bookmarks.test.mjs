@@ -209,9 +209,15 @@ test('Manual bookmark refresh rereads data, updates page annotations and preserv
   await panel.evaluate(id=>chrome.bookmarks.update(id,{title:'Native update'}),node.id);
   await panel.getByRole('button',{name:'Inscribo settings',exact:true}).click();
   const before=await worker.evaluate(()=>{globalThis.testFreshReads=true;return globalThis.testReadCount;});
+  await panel.evaluate(() => {
+    const read = chrome.bookmarks.getTree.bind(chrome.bookmarks);
+    globalThis.panelTreeReads = 0;
+    chrome.bookmarks.getTree = () => { globalThis.panelTreeReads++; return read(); };
+  });
   await panel.getByRole('button',{name:'Refresh',exact:true}).click();
-  await panel.locator('[data-scope=toast][data-part=root]').filter({hasText:'Notes refreshed.'}).waitFor();
+  await panel.locator('[data-scope=toast][data-part=root]').filter({hasText:'Notes and bookmarks refreshed.'}).waitFor();
   assert.ok(await worker.evaluate(()=>globalThis.testReadCount)>before);
+  assert.ok(await panel.evaluate(()=>globalThis.panelTreeReads)>0);
   await page.locator('.body').filter({hasText:'Native update'}).waitFor();
   await panel.getByRole('button',{name:'Close settings',exact:true}).click();
   assert.equal(await panel.locator('.comment-list').count(),0);

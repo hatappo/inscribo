@@ -50,7 +50,7 @@ Opening a note replaces the list with its detail editor. **Back to notes** resto
 
 On the page, a marker opens a popover with edit, delete, and global display controls. Deletion requires confirmation; only Delete and Cancel remain during confirmation. In-page drafts survive page reindexing; conflicting edits are rejected. While editing or saving, Close and visibility controls are hidden; Save and Cancel return to the usual controls after saving or cancelling. Use the footer or **Show notes on this page** to restore hidden notes.
 
-The eye button hides only the side panel with one click and restores it with a double-click. It does not hide notes on the web page.
+The header contains Refresh, the eye button, and Settings. The eye button hides only the side panel with one click and restores it with a double-click. It does not hide notes on the web page.
 
 ## Browse the list
 
@@ -67,7 +67,7 @@ Search is hidden when the selected All/This page scope contains no notes. A zero
 
 ## Browse bookmarks
 
-Open **Bookmarks** to browse your Chrome bookmark bar. Each card previews up to four items in a folder. Open a link directly, select a folder to see all its contents, or use the path above the folder name to go back. Search matches titles and URLs throughout the current folder and shows the containing path. Chrome changes appear automatically. Select **Refresh** beside the folder name to reload bookmarks while keeping your folder and search. Use **Manage bookmarks** to organize the folder in Chrome.
+Open **Bookmarks** to browse your Chrome bookmark bar. Each card previews up to four items in a folder. Open a link directly, select a folder to see all its contents, or use the path above the folder name to go back. Search matches titles and URLs throughout the current folder and shows the containing path. Chrome changes appear automatically. Select **Refresh** in the panel header to reload notes and bookmarks while keeping your folder and search. Use **Manage bookmarks** to organize the folder in Chrome.
 
 ## Settings
 
@@ -81,9 +81,9 @@ Chrome's extension description and initial toolbar tooltip follow Chrome's UI la
 
 You can also paste a single emoji, including joined emoji and flags. It is rendered locally into the same 128 × 128 PNG format; its appearance follows this device's emoji font. Changing the page marker does not change the three visibility-control symbols.
 
-Icon buttons have tooltips. Refresh synchronizes notes from Chrome bookmarks; Import reads bookmark HTML and Export writes it.
+Icon buttons have tooltips. Import reads bookmark HTML and Export writes it.
 
-**Note storage** contains the bookmark-folder link, **Refresh**, **Export**, and **Import**. Export writes `inscribo-bookmarks.html` in Chrome-compatible Netscape bookmark format: all bookmarks under the selected folder, including subfolders, empty folders, ordinary links, titles and Text Fragment URLs. List filters do not affect exports. Settings and custom icons are not included. Previous local notes, if any remain, can also be exported as HTML.
+**Note storage** contains the bookmark-folder link, **Export**, and **Import**. Export writes `inscribo-bookmarks.html` in Chrome-compatible Netscape bookmark format: all bookmarks under the selected folder, including subfolders, empty folders, ordinary links, titles and Text Fragment URLs. List filters do not affect exports. Settings and custom icons are not included. Previous local notes, if any remain, can also be exported as HTML.
 
 Import first previews changes, then merges into the current folder. Inscribo exports restore their contents without creating a second container folder; other bookmark HTML preserves its top-level hierarchy. Same-named subfolders are reused. Identical URL/title pairs are skipped across the whole destination. Different text for the same URL requires an explicit choice; the default keeps the existing text. Replacements keep the existing bookmark’s folder. Multiple destination bookmarks for one URL are never overwritten. If bookmarks change after the preview, choose the file again. A failed import may have saved some changes; reviewing and retrying skips successful copies. Imported files are limited to 5 MB, 5,000 entries and 32 folder levels. Script/data and unsupported URL schemes are skipped. HTML is parsed inertly and never displayed as markup. Imported bookmarks receive new creation timestamps. JSON import/export is not provided.
 

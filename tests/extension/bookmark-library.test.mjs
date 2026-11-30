@@ -24,6 +24,24 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
   const view = panel.locator('.library');
   const card = view.locator('.folder-card').filter({has:panel.getByRole('heading', {name:'Work',exact:true})});
   await card.getByRole('link', {name:'Home'}).waitFor();
+  // Both tooltips must sit below their trigger even near the panel's right edge.
+  for (const [button, hint] of [
+    [panel.getByRole('banner').getByRole('button', {name:'Refresh'}), 'Refresh notes and bookmarks'],
+    [view.getByRole('button', {name:'Manage bookmarks'}), 'Manage bookmarks'],
+  ]) {
+    await button.hover();
+    const tooltip = panel.getByRole('tooltip', {name:hint,exact:true});
+    await tooltip.waitFor();
+    await panel.waitForFunction(id => {
+      const trigger = document.getElementById(id);
+      const tip = document.getElementById(trigger.getAttribute('aria-describedby'))?.getBoundingClientRect();
+      const anchor = trigger.getBoundingClientRect();
+      return tip && tip.top >= anchor.bottom && tip.top <= anchor.bottom + 12 &&
+        tip.left <= anchor.right && tip.right >= anchor.left && tip.left >= 0 && tip.right <= innerWidth;
+    }, await button.getAttribute('id'));
+    await panel.mouse.move(0,0);
+    await tooltip.waitFor({state:'hidden'});
+  }
   assert.deepEqual((await card.getByRole('link').allTextContents()).map(title => title.trim()), ['Home','News']);
   const opened = context.waitForEvent('page');
   await card.getByRole('link', {name:'Home'}).click();
@@ -42,10 +60,10 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
       return Promise.reject(new Error('Bookmark read unavailable'));
     };
   });
-  await view.getByRole('button', {name:'Refresh',exact:true}).click();
+  await panel.getByRole('banner').getByRole('button', {name:'Refresh',exact:true}).click();
   await view.getByRole('alert').filter({hasText:'Could not load bookmarks.'}).waitFor();
-  await view.getByRole('button', {name:'Refresh',exact:true}).click();
-  await panel.getByText('Bookmarks refreshed.', {exact:true}).waitFor();
+  await panel.getByRole('banner').getByRole('button', {name:'Refresh',exact:true}).click();
+  await panel.getByText('Notes and bookmarks refreshed.', {exact:true}).waitFor();
   await view.getByRole('heading', {name:'Work',exact:true}).waitFor();
   assert.equal(await search.inputValue(), 'ＳＰＥＣ');
   assert.equal(await view.getByRole('link').count(), 2);

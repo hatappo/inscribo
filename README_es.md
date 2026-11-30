@@ -50,7 +50,7 @@ Al abrir una nota, su editor sustituye la lista. **Volver a las notas** recupera
 
 En la página, el marcador abre edición, eliminación y controles globales. Al confirmar la eliminación solo aparecen Eliminar y Cancelar. Los borradores sobreviven al reindexado y se rechazan las ediciones en conflicto. Durante la edición o el guardado se ocultan Cerrar y los controles de visibilidad; solo quedan Guardar y Cancelar. Los controles habituales vuelven al guardar o cancelar. Usa el pie o **Mostrar notas en esta página** para recuperar las notas ocultas.
 
-El botón con el icono de ojo oculta solo el panel lateral con un clic y lo restaura con doble clic. No oculta las notas de la página web.
+La cabecera contiene los botones de actualización, visibilidad del panel y ajustes. El botón con el icono de ojo oculta solo el panel lateral con un clic y lo restaura con doble clic. No oculta las notas de la página web.
 
 ## Explorar la lista
 
@@ -67,7 +67,7 @@ La búsqueda se oculta si el ámbito All/This page no contiene notas. Si una bú
 
 ## Explorar marcadores
 
-Abre **Marcadores** para ver la barra de marcadores de Chrome. Cada tarjeta muestra los primeros cuatro elementos de la carpeta. Puedes abrir un enlace directamente, entrar en una carpeta para verla entera o volver mediante la ruta superior. La búsqueda incluye títulos y URL de toda la carpeta y sus subcarpetas, y muestra la ruta de cada resultado. Los cambios en Chrome aparecen automáticamente. Pulsa **Actualizar** junto al nombre de la carpeta para volver a cargar los marcadores y conservar la carpeta y la búsqueda. Para organizar la carpeta, abre el administrador de marcadores de Chrome.
+Abre **Marcadores** para ver la barra de marcadores de Chrome. Cada tarjeta muestra los primeros cuatro elementos de la carpeta. Puedes abrir un enlace directamente, entrar en una carpeta para verla entera o volver mediante la ruta superior. La búsqueda incluye títulos y URL de toda la carpeta y sus subcarpetas, y muestra la ruta de cada resultado. Los cambios en Chrome aparecen automáticamente. Pulsa **Actualizar** en la cabecera del panel para volver a cargar las notas y los marcadores y conservar la carpeta y la búsqueda. Para organizar la carpeta, abre el administrador de marcadores de Chrome.
 
 ## Ajustes
 
@@ -81,9 +81,9 @@ La descripción de la extensión y la ayuda inicial del botón siguen el idioma 
 
 También puedes pegar un solo emoji, incluidas secuencias unidas y banderas. Se convierte localmente al mismo PNG de 128 × 128; su aspecto depende de la fuente de emojis del dispositivo. Cambiar el marcador no cambia los tres símbolos de visibilidad.
 
-Los botones de icono incluyen descripciones emergentes. Actualizar sincroniza las notas con los marcadores de Chrome; Importar lee HTML y Exportar lo escribe.
+Los botones de icono incluyen descripciones emergentes. Importar lee HTML y Exportar lo escribe.
 
-**Almacenamiento de notas** incluye el enlace a la carpeta, **Actualizar**, **Exportar** e **Importar**. `inscribo-bookmarks.html` usa el formato Netscape compatible con Chrome e incluye todos los marcadores de la carpeta seleccionada, subcarpetas vacías o con contenido, enlaces normales, títulos y URL Text Fragment. Los filtros no afectan la exportación. No incluye ajustes ni iconos personalizados. Las notas locales antiguas también pueden exportarse como HTML.
+**Almacenamiento de notas** incluye el enlace a la carpeta, **Exportar** e **Importar**. `inscribo-bookmarks.html` usa el formato Netscape compatible con Chrome e incluye todos los marcadores de la carpeta seleccionada, subcarpetas vacías o con contenido, enlaces normales, títulos y URL Text Fragment. Los filtros no afectan la exportación. No incluye ajustes ni iconos personalizados. Las notas locales antiguas también pueden exportarse como HTML.
 
 La importación muestra una vista previa y combina los datos en la carpeta actual. Los archivos de Inscribo restauran el contenido sin duplicar la carpeta contenedora; otros archivos conservan su jerarquía superior. Se reutilizan las subcarpetas del mismo nombre. Las parejas URL/título idénticas se omiten en todo el destino. Si el texto difiere, debes elegir; por defecto se conserva el existente. Las sustituciones no mueven el marcador. Nunca se sobrescriben URL con varios marcadores de destino. Si el destino cambia, vuelve a seleccionar el archivo. Un fallo puede dejar cambios parciales; al revisar y reintentar se omiten las copias idénticas. Límite: 5 MB, 5.000 entradas y 32 niveles. Se omiten esquemas de URL ejecutables, data y no compatibles. El HTML se analiza de forma inerte, sin mostrarlo como código activo. Los nuevos marcadores reciben la fecha de creación actual. No hay importación ni exportación JSON.
 

@@ -1,5 +1,5 @@
 import {browser, type Browser} from 'wxt/browser';
-import {readable} from 'svelte/store';
+import {writable} from 'svelte/store';
 
 export type BookmarkNode = Browser.bookmarks.BookmarkTreeNode;
 
@@ -16,62 +16,66 @@ export function* descendants(folder: BookmarkNode): Generator<BookmarkNode> {
 type Library = {state: 'loading' | 'permission' | 'error'} | {state: 'ready'; root: BookmarkNode};
 
 export function createBookmarkLibrary() {
-  let refresh: (() => Promise<boolean>) | undefined;
-  const store = readable<Library>({state: 'loading'}, set => {
-    let version = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    let stopWatching: (() => void) | undefined;
-    function schedule() {
-      clearTimeout(timer);
-      timer = setTimeout(() => { void load(); }, 80);
+  const store = writable<Library>({state: 'loading'});
+  let watchingPermissions = false;
+  let version = 0;
+  let timer: ReturnType<typeof setTimeout>;
+  let stopWatching: (() => void) | undefined;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(() => { void load(); }, 80);
+  }
+  async function load() {
+    if (!watchingPermissions) {
+      browser.permissions.onAdded.addListener(added);
+      browser.permissions.onRemoved.addListener(removed);
+      watchingPermissions = true;
     }
-    async function load() {
-      const request = ++version;
-      try {
-        const allowed = await browser.permissions.contains({permissions: ['bookmarks']});
-        if (version !== request) return false;
-        if (!allowed) { set({state: 'permission'}); return false; }
-        if (!stopWatching) {
-          const bookmarks = browser.bookmarks;
-          const events = [bookmarks.onCreated, bookmarks.onChanged, bookmarks.onMoved,
-            bookmarks.onRemoved, bookmarks.onChildrenReordered, bookmarks.onImportEnded];
-          for (const event of events) event.addListener(schedule);
-          stopWatching = () => { for (const event of events) event.removeListener(schedule); };
-        }
-        const [root] = await browser.bookmarks.getTree();
-        if (request !== version) return false;
-        set(root ? {state: 'ready', root} : {state: 'error'});
-        return !!root;
-      } catch {
-        if (request === version) set({state: 'error'});
-        return false;
+    const request = ++version;
+    try {
+      const allowed = await browser.permissions.contains({permissions: ['bookmarks']});
+      if (version !== request) return;
+      if (!allowed) { store.set({state: 'permission'}); return false; }
+      if (!stopWatching) {
+        const bookmarks = browser.bookmarks;
+        const events = [bookmarks.onCreated, bookmarks.onChanged, bookmarks.onMoved,
+          bookmarks.onRemoved, bookmarks.onChildrenReordered, bookmarks.onImportEnded];
+        for (const event of events) event.addListener(schedule);
+        stopWatching = () => { for (const event of events) event.removeListener(schedule); };
       }
+      const [root] = await browser.bookmarks.getTree();
+      if (request !== version) return;
+      store.set(root ? {state: 'ready', root} : {state: 'error'});
+      return !!root;
+    } catch {
+      if (request === version) store.set({state: 'error'});
+      return false;
     }
-    function removed(change: {permissions?: string[]}) {
-      if (!change.permissions?.includes('bookmarks')) return;
-      version++;
-      clearTimeout(timer);
-      set({state: 'permission'});
-      stopWatching?.();
-      stopWatching = undefined;
-    }
-    function added(change: {permissions?: string[]}) {
-      if (change.permissions?.includes('bookmarks')) void load();
-    }
-    browser.permissions.onAdded.addListener(added);
-    browser.permissions.onRemoved.addListener(removed);
-    refresh = load;
-    void load();
-    return () => {
-      version++;
-      clearTimeout(timer);
-      stopWatching?.();
+  }
+  function removed(change: {permissions?: string[]}) {
+    if (!change.permissions?.includes('bookmarks')) return;
+    version++;
+    clearTimeout(timer);
+    store.set({state: 'permission'});
+    stopWatching?.();
+    stopWatching = undefined;
+  }
+  function added(change: {permissions?: string[]}) {
+    if (change.permissions?.includes('bookmarks')) void load();
+  }
+  function reset() {
+    version++;
+    clearTimeout(timer);
+    stopWatching?.();
+    stopWatching = undefined;
+    if (watchingPermissions) {
       browser.permissions.onAdded.removeListener(added);
       browser.permissions.onRemoved.removeListener(removed);
-      refresh = undefined;
-    };
-  });
-  return {subscribe: store.subscribe, refresh: () => refresh?.()};
+      watchingPermissions = false;
+    }
+    store.set({state: 'loading'});
+  }
+  return {subscribe: store.subscribe, refresh: load, reset};
 }
 
 export function folderTrail(folder: BookmarkNode, folders: Map<string, BookmarkNode>) {

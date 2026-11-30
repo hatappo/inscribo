@@ -20,7 +20,7 @@ backend is used.
   inside your selected note folder, including its subfolders. Initialization can
   inspect the bookmark tree to find an existing `inscribo` folder. Import/export
   also handles ordinary bookmarks and subfolders within the chosen folder.
-  Opening the Bookmarks view reads the Chrome bookmark tree into panel memory
+  Opening the Bookmarks view or using Refresh in the panel header reads the Chrome bookmark tree into panel memory
   to display folders, links and local search results.
 - **Current tabs.** Tab URLs and temporary tab identifiers are used for the
   current-page filter, note-count badges, opening a saved note, and delivering
