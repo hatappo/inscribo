@@ -598,7 +598,9 @@ test('Japanese empty states distinguish All, This page and a filtered result', {
   await panel.getByText('まだノートはありません。',{exact:true}).waitFor();
   assert.ok(await panel.locator('.scope-context').evaluate(el=>el.scrollWidth<=el.clientWidth));
   assert.equal(await panel.locator('#note-search').count(),0);
+  assert.equal(await panel.locator('#note-scope-page').innerText(),'ページ内');
   await panel.locator('#note-scope-page').click();
+  assert.ok(await panel.getByRole('radio',{name:'ページ内',exact:true}).isChecked());
   await panel.getByText('このページにノートはありません。',{exact:true}).waitFor();
   assert.equal(await panel.locator('#note-search').count(),0);
   await panel.evaluate(async()=>{

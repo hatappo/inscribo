@@ -29,7 +29,7 @@ const messages = {
   "Icis is born (an invented name)": "Icis诞生了（虚构的名字）",
   "Sin of boric acid": "硼酸之罪",
   "A bin and coconut fibres": "垃圾桶与椰壳纤维",
-  "Page": "此页面",
+  "Page": "本页",
   "Open a web page.": "请打开网页。",
   "Refresh": "刷新",
   "Export": "导出",

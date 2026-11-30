@@ -29,7 +29,7 @@ const messages = {
   "Icis is born (an invented name)": "生まれたIcis（架空の名前）",
   "Sin of boric acid": "ホウ酸の罪",
   "A bin and coconut fibres": "ゴミ箱とココヤシ繊維",
-  "Page": "このページ",
+  "Page": "ページ内",
   "Open a web page.": "ウェブページを開いてください。",
   "Refresh": "リフレッシュ",
   "Export": "エクスポート",
