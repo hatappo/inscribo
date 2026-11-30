@@ -16,7 +16,7 @@ export function* descendants(folder: BookmarkNode): Generator<BookmarkNode> {
 type Library = {state: 'loading' | 'permission' | 'error'} | {state: 'ready'; root: BookmarkNode};
 
 export function createBookmarkLibrary() {
-  let retry = () => {};
+  let refresh: (() => Promise<boolean>) | undefined;
   const store = readable<Library>({state: 'loading'}, set => {
     let version = 0;
     let timer: ReturnType<typeof setTimeout>;
@@ -29,8 +29,8 @@ export function createBookmarkLibrary() {
       const request = ++version;
       try {
         const allowed = await browser.permissions.contains({permissions: ['bookmarks']});
-        if (version !== request) return;
-        if (!allowed) { set({state: 'permission'}); return; }
+        if (version !== request) return false;
+        if (!allowed) { set({state: 'permission'}); return false; }
         if (!stopWatching) {
           const bookmarks = browser.bookmarks;
           const events = [bookmarks.onCreated, bookmarks.onChanged, bookmarks.onMoved,
@@ -39,8 +39,13 @@ export function createBookmarkLibrary() {
           stopWatching = () => { for (const event of events) event.removeListener(schedule); };
         }
         const [root] = await browser.bookmarks.getTree();
-        if (request === version) set(root ? {state: 'ready', root} : {state: 'error'});
-      } catch { if (request === version) set({state: 'error'}); }
+        if (request !== version) return false;
+        set(root ? {state: 'ready', root} : {state: 'error'});
+        return !!root;
+      } catch {
+        if (request === version) set({state: 'error'});
+        return false;
+      }
     }
     function removed(change: {permissions?: string[]}) {
       if (!change.permissions?.includes('bookmarks')) return;
@@ -55,7 +60,7 @@ export function createBookmarkLibrary() {
     }
     browser.permissions.onAdded.addListener(added);
     browser.permissions.onRemoved.addListener(removed);
-    retry = load;
+    refresh = load;
     void load();
     return () => {
       version++;
@@ -63,10 +68,10 @@ export function createBookmarkLibrary() {
       stopWatching?.();
       browser.permissions.onAdded.removeListener(added);
       browser.permissions.onRemoved.removeListener(removed);
-      retry = () => {};
+      refresh = undefined;
     };
   });
-  return {subscribe: store.subscribe, retry: () => retry()};
+  return {subscribe: store.subscribe, refresh: () => refresh?.()};
 }
 
 export function folderTrail(folder: BookmarkNode, folders: Map<string, BookmarkNode>) {

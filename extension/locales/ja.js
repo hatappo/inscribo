@@ -37,6 +37,7 @@ const messages = {
   "Import bookmark HTML": "ブックマークHTMLをインポート",
   "Export bookmarks as HTML": "ブックマークをHTMLでエクスポート",
   "New folders": "追加するフォルダ",
+  "Bookmarks refreshed.": "ブックマークを再読み込みしました。",
   "Bookmarks imported.": "ブックマークを取り込みました。",
   "Export this folder with its subfolders, or merge a bookmark HTML file into it.": "サブフォルダを含めて書き出すか、ブックマークHTMLをこのフォルダに取り込みます。",
   "Review import": "取り込み内容の確認",

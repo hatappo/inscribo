@@ -5,11 +5,12 @@
   import {searchTerms} from './comments/search';
   import Favicon from './Favicon.svelte';
   import IconAction from './IconAction.svelte';
+  import refreshIcon from './assets/refresh-cw.svg?raw';
   import externalIcon from './assets/external-link.svg?raw';
   import searchIcon from './assets/search.svg?raw';
 
-  let {t, folderId = $bindable(''), query = $bindable('')}: {
-    t: (key: string) => string; folderId: string; query: string;
+  let {t, notify, folderId = $bindable(''), query = $bindable('')}: {
+    t: (key: string) => string; notify: (message: string) => void; folderId: string; query: string;
   } = $props();
   const library = createBookmarkLibrary();
   const root = $derived($library.state === 'ready' ? $library.root : undefined);
@@ -51,10 +52,19 @@
     main.scrollTop = 0;
     heading?.focus({preventScroll: true});
   }
+  let refreshing = $state(false);
+  async function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    error = '';
+    try {
+      if (await library.refresh()) notify('Bookmarks refreshed.');
+    } finally { refreshing = false; }
+  }
   async function grant() {
     requesting = true; error = '';
     try {
-      if (await browser.permissions.request({permissions: ['bookmarks']})) library.retry();
+      if (await browser.permissions.request({permissions: ['bookmarks']})) await library.refresh();
       else error = 'Bookmark access was not granted.';
     } catch { error = 'Bookmark access was not granted.'; }
     finally { requesting = false; }
@@ -89,7 +99,7 @@
     <button class="btn" disabled={requesting} onclick={grant}>{t('Allow bookmark access')}</button>
   {:else if $library.state === 'error'}
     <p role="alert">{t('Could not load bookmarks.')}</p>
-    <button class="btn" onclick={library.retry}>{t('Refresh')}</button>
+    <button class="btn" disabled={refreshing} onclick={refresh}>{t('Refresh')}</button>
   {:else if current}
     <div class="library-heading">
       <nav aria-label={t('Folder path')}>
@@ -102,7 +112,10 @@
         {/if}
         <h1 bind:this={heading} tabindex="-1" aria-current="location">{name(current)}</h1>
       </nav>
-      <IconAction label={t('Manage bookmarks')} icon={externalIcon} onclick={() => openTab('chrome://bookmarks/?id=' + encodeURIComponent(current!.id))} />
+      <div class="library-actions">
+        <IconAction label={t('Refresh')} hint={t('Refresh from bookmarks')} icon={refreshIcon} busy={refreshing} onclick={refresh} />
+        <IconAction label={t('Manage bookmarks')} icon={externalIcon} onclick={() => openTab('chrome://bookmarks/?id=' + encodeURIComponent(current!.id))} />
+      </div>
     </div>
     <div class="search">
       <span aria-hidden="true">{@html searchIcon}</span>
@@ -144,6 +157,7 @@
   .crumbs{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 6px;font-size:11px;color:var(--color-surface-600-400);overflow-wrap:anywhere}
   .crumbs button{cursor:pointer;text-align:start}.crumbs button:hover,.more:hover{text-decoration:underline}
   .library-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0 12px}
+  .library-actions{display:flex;flex:none;gap:4px}
   .library-heading h1{font-size:21px;font-weight:650;letter-spacing:-.025em;overflow-wrap:anywhere;margin:0}
   .library-heading h1:focus{outline:0}
   .search{position:relative;margin-bottom:14px}.search span{position:absolute;inset:0 auto 0 10px;display:grid;align-items:center;color:var(--inscribo-ink);pointer-events:none}

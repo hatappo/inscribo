@@ -37,6 +37,7 @@ const messages = {
   "Import bookmark HTML": "Importar HTML de marcadores",
   "Export bookmarks as HTML": "Exportar marcadores como HTML",
   "New folders": "Carpetas nuevas",
+  "Bookmarks refreshed.": "Se han actualizado los marcadores.",
   "Bookmarks imported.": "Marcadores importados.",
   "Export this folder with its subfolders, or merge a bookmark HTML file into it.": "Exporta esta carpeta con sus subcarpetas o combina aquí un archivo HTML de marcadores.",
   "Review import": "Revisar importación",

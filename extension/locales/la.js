@@ -37,6 +37,7 @@ const messages = {
   "Import bookmark HTML": "HTML signaculorum importare",
   "Export bookmarks as HTML": "Signacula ut HTML exportare",
   "New folders": "Nova archiva",
+  "Bookmarks refreshed.": "Paginae signatae renovatae sunt.",
   "Bookmarks imported.": "Signacula importata sunt.",
   "Export this folder with its subfolders, or merge a bookmark HTML file into it.": "Hoc archivum cum subarchivis exporta, aut signacula ex HTML in illud coniunge.",
   "Review import": "Importationem recognoscere",

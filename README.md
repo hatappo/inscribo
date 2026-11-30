@@ -67,7 +67,7 @@ Search is hidden when the selected All/This page scope contains no notes. A zero
 
 ## Browse bookmarks
 
-Open **Bookmarks** to browse your Chrome bookmark bar. Each card previews up to four items in a folder. Open a link directly, select a folder to see all its contents, or use the path above the folder name to go back. Search matches titles and URLs throughout the current folder and shows the containing path. Use **Manage bookmarks** to organize the folder in Chrome.
+Open **Bookmarks** to browse your Chrome bookmark bar. Each card previews up to four items in a folder. Open a link directly, select a folder to see all its contents, or use the path above the folder name to go back. Search matches titles and URLs throughout the current folder and shows the containing path. Chrome changes appear automatically. Select **Refresh** beside the folder name to reload bookmarks while keeping your folder and search. Use **Manage bookmarks** to organize the folder in Chrome.
 
 ## Settings
 

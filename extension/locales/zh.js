@@ -37,6 +37,7 @@ const messages = {
   "Import bookmark HTML": "导入书签 HTML",
   "Export bookmarks as HTML": "将书签导出为 HTML",
   "New folders": "新增文件夹",
+  "Bookmarks refreshed.": "书签已刷新。",
   "Bookmarks imported.": "书签已导入。",
   "Export this folder with its subfolders, or merge a bookmark HTML file into it.": "导出此文件夹及其子文件夹，或将书签 HTML 合并到此文件夹。",
   "Review import": "确认导入内容",

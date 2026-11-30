@@ -67,7 +67,7 @@ La búsqueda se oculta si el ámbito All/This page no contiene notas. Si una bú
 
 ## Explorar marcadores
 
-Abre **Marcadores** para ver la barra de marcadores de Chrome. Cada tarjeta muestra los primeros cuatro elementos de la carpeta. Puedes abrir un enlace directamente, entrar en una carpeta para verla entera o volver mediante la ruta superior. La búsqueda incluye títulos y URL de toda la carpeta y sus subcarpetas, y muestra la ruta de cada resultado. Para organizar la carpeta, abre el administrador de marcadores de Chrome.
+Abre **Marcadores** para ver la barra de marcadores de Chrome. Cada tarjeta muestra los primeros cuatro elementos de la carpeta. Puedes abrir un enlace directamente, entrar en una carpeta para verla entera o volver mediante la ruta superior. La búsqueda incluye títulos y URL de toda la carpeta y sus subcarpetas, y muestra la ruta de cada resultado. Los cambios en Chrome aparecen automáticamente. Pulsa **Actualizar** junto al nombre de la carpeta para volver a cargar los marcadores y conservar la carpeta y la búsqueda. Para organizar la carpeta, abre el administrador de marcadores de Chrome.
 
 ## Ajustes
 

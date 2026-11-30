@@ -102,7 +102,7 @@
     {/if}
     <div class="notes-screen" hidden={settingsOpen || screen !== 'notes'}><CommentsPanel {t} {notify} {draft} {tutorial} visible={screen === 'notes' && !settingsOpen && !concealed} onsettings={openSettings} ondata={data => noteData = data} /></div>
     {#if screen === 'bookmarks' && !settingsOpen && !concealed}
-      <BookmarkLibrary {t} bind:folderId={bookmarkFolder} bind:query={bookmarkQuery} />
+      <BookmarkLibrary {t} {notify} bind:folderId={bookmarkFolder} bind:query={bookmarkQuery} />
     {/if}
     {#if settingsOpen}
       <main id="settings">

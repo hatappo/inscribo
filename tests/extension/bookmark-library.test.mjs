@@ -34,6 +34,21 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
   await search.fill('ＳＰＥＣ');
   await view.getByRole('link', {name:/Spec.*Project A › Archive/}).waitFor();
   assert.equal(await view.getByRole('link').count(), 2);
+  // A failed native read must offer a retry that keeps the current folder and query.
+  await panel.evaluate(() => {
+    const getTree = chrome.bookmarks.getTree.bind(chrome.bookmarks);
+    chrome.bookmarks.getTree = () => {
+      chrome.bookmarks.getTree = getTree;
+      return Promise.reject(new Error('Bookmark read unavailable'));
+    };
+  });
+  await view.getByRole('button', {name:'Refresh',exact:true}).click();
+  await view.getByRole('alert').filter({hasText:'Could not load bookmarks.'}).waitFor();
+  await view.getByRole('button', {name:'Refresh',exact:true}).click();
+  await panel.getByText('Bookmarks refreshed.', {exact:true}).waitFor();
+  await view.getByRole('heading', {name:'Work',exact:true}).waitFor();
+  assert.equal(await search.inputValue(), 'ＳＰＥＣ');
+  assert.equal(await view.getByRole('link').count(), 2);
   await panel.locator('#privacy-toggle').click();
   await view.waitFor({state:'detached'});
   await panel.locator('#privacy-toggle').dblclick();

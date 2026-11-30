@@ -37,6 +37,7 @@ const messages = {
   "Import bookmark HTML": "Import bookmark HTML",
   "Export bookmarks as HTML": "Export bookmarks as HTML",
   "New folders": "New folders",
+  "Bookmarks refreshed.": "Bookmarks refreshed.",
   "Bookmarks imported.": "Bookmarks imported.",
   "Export this folder with its subfolders, or merge a bookmark HTML file into it.": "Export this folder with its subfolders, or merge a bookmark HTML file into it.",
   "Review import": "Review import",
