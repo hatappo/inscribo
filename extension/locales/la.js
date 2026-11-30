@@ -152,7 +152,6 @@ const messages = {
   "Delete": "Dele",
   "Delete this comment?": "Delere hanc notam?",
   "Discard unsaved changes?": "Abicere mutationes nondum servatas?",
-  "Saved comments": "Notae servatae",
   "No notes yet.": "Nullae adhuc notae sunt.",
   "Select text on a page, then right-click to add a comment.": "Elige textum in pagina, deinde preme clavem dextram muris ut notam addas.",
   "On another visit, right-click the page and choose Show page comments.": "Cum redieris, preme clavem dextram muris et elige Monstra notas paginae.",

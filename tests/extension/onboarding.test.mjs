@@ -30,7 +30,7 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
   await panel.setViewportSize({width:360,height:700});
   const step=()=>panel.locator('.tutorial-step[aria-current=step]');
   await step().getByRole('heading',{name:'Initialize Inscribo',exact:true}).waitFor();
-  assert.equal(await panel.locator('#notes-heading').count(),0);
+  assert.equal(await panel.locator('.scope-summary').count(),0);
   assert.equal(await panel.locator('#note-search').count(),0);
   const header = panel.getByRole('banner');
   assert.equal((await header.boundingBox()).y,0);
@@ -51,7 +51,7 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
   await step().getByRole('heading',{name:'Open your first note',exact:true}).waitFor();
   assert.equal((await storedBookmarks(panel))[0].title, 'Welcome to Inscribo!  This example note is saved as a bookmark. Edit or delete it to make it your own.  Have a GitHub account? A star would be appreciated.  #example');
   assert.ok(await panel.locator('.control-example img').evaluate(img=>img.complete && img.naturalWidth>0));
-  assert.equal(await panel.locator('#notes-heading').count(),1);
+  assert.equal(await panel.locator('.scope-summary').count(),1);
   assert.equal(await panel.locator('.comment-list li:last-child').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
   assert.equal(await panel.locator('.onboarding').evaluate(el=>getComputedStyle(el).borderTopWidth),'1px');
   assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialNoteCreated'))).tutorialNoteCreated,undefined);

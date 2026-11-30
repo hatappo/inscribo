@@ -10,7 +10,7 @@ body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-se
 main{padding:20px 16px;overflow-y:auto}h1{font-size:18px;margin:0 0 12px}h2{font-size:14px;margin:18px 0 8px}p{line-height:1.65;margin:12px 0}label{display:block;margin:16px 0 6px;font-weight:600}
 .panel-content{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;overflow:hidden}.notes-screen{flex:1;min-height:0;display:flex}
 .panel-content :is(.input,.select,.textarea){width:100%;font-size:14px;border:1px solid var(--color-surface-300-700)}
-.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.section-heading,.settings-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 8px}.settings-title-row{margin:0 0 12px}.section-heading h2,.settings-title-row h1{margin:0}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.settings-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.settings-title-row h1{margin:0}
 .help{color:var(--color-surface-600-400);font-size:12px}.error{color:var(--color-error-700-300)}
 :focus-visible{outline:2px solid var(--note-text);outline-offset:3px}
 .panel-content .btn{font-size:12px;padding:4px 8px;min-height:30px;border:1px solid var(--color-surface-200-800);background:var(--color-surface-100-900);color:var(--note-text)}

@@ -150,7 +150,6 @@ const messages = {
   "Delete": "削除",
   "Delete this comment?": "このノートを削除しますか？",
   "Discard unsaved changes?": "保存していない変更を破棄しますか？",
-  "Saved comments": "保存済みのノート",
   "No notes yet.": "まだノートはありません。",
   "Select text on a page, then right-click to add a comment.": "ページ内の文章を選択し、右クリックからノートを追加できます。",
   "On another visit, right-click the page and choose Show page comments.": "再訪時はページを右クリックし「このページのノートを表示」を選んでください。",

@@ -44,7 +44,6 @@ test('The standalone panel starts with initialization and no saved-notes UI or n
   assert.equal(await page.locator('.comment-display-control').getByRole('radio').count(),3);
   assert.equal(await page.locator('.scope-control').count(),0);
   assert.equal(await page.locator('#note-search').count(),0);
-  assert.equal(await page.locator('#notes-heading').count(),0);
   await page.getByRole('button',{name:'Inscribo の設定',exact:true}).click();
   await page.getByLabel('表示言語',{exact:true}).waitFor();
   assert.equal(await page.locator('#settings input:not([type=file]),#settings textarea').count(),0);

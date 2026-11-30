@@ -150,7 +150,6 @@ const messages = {
   "Delete": "Delete",
   "Delete this comment?": "Delete this note?",
   "Discard unsaved changes?": "Discard unsaved changes?",
-  "Saved comments": "Saved notes",
   "No notes yet.": "No notes yet.",
   "Select text on a page, then right-click to add a comment.": "Select text on a page, then right-click to add a note.",
   "On another visit, right-click the page and choose Show page comments.": "On another visit, right-click the page and choose Show notes on this page.",

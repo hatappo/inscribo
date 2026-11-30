@@ -141,7 +141,7 @@ test('Adoption toast is temporary, localized, dismissible and never restored on 
   assert.ok(bounds.x>=0 && bounds.x+bounds.width<=360 && bounds.y+bounds.height<footer.y,JSON.stringify({bounds,footer}));
   await panel.screenshot({path:'/tmp/inscribo-adoption-toast.png'});
   await panel.mouse.move(0,0);await toast.waitFor({state:'detached',timeout:6500});
-  await panel.reload();await panel.locator('#notes-heading').waitFor();assert.equal(await toast.count(),0);
+  await panel.reload();await panel.locator('.scope-summary').waitFor();assert.equal(await toast.count(),0);
   await panel.locator('#settings-toggle').click();
   await panel.getByRole('button',{name:'リフレッシュ',exact:true}).click();
   await toast.waitFor();await toast.getByRole('button',{name:'閉じる',exact:true}).click();await toast.waitFor({state:'detached'});

@@ -152,7 +152,6 @@ const messages = {
   "Delete": "Eliminar",
   "Delete this comment?": "¿Eliminar esta nota?",
   "Discard unsaved changes?": "¿Descartar los cambios sin guardar?",
-  "Saved comments": "Notas guardadas",
   "No notes yet.": "Todavía no hay notas.",
   "Select text on a page, then right-click to add a comment.": "Selecciona texto en una página y haz clic derecho para añadir una nota.",
   "On another visit, right-click the page and choose Show page comments.": "Cuando vuelvas, haz clic derecho en la página y elige Mostrar notas de esta página.",

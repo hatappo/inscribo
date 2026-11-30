@@ -152,7 +152,6 @@ const messages = {
   "Delete": "删除",
   "Delete this comment?": "删除此笔记？",
   "Discard unsaved changes?": "放弃未保存的更改？",
-  "Saved comments": "已保存的笔记",
   "No notes yet.": "还没有笔记。",
   "Select text on a page, then right-click to add a comment.": "选中页面上的文字，然后右键添加笔记。",
   "On another visit, right-click the page and choose Show page comments.": "再次访问时，右键点击页面并选择“显示此页面的笔记”。",
