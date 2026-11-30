@@ -6,7 +6,7 @@
   import Hint from './Hint.svelte';
   import { tooltipAttributes } from './tooltip-attributes';
   import { displayOptions as options } from './comments/display-options';
-  let { t, concealed = false, ontutorialwarning }: { ontutorialwarning: () => void; t: (key: string) => string; concealed?: boolean } = $props();
+  let { t, ontutorialwarning }: { ontutorialwarning: () => void; t: (key: string) => string } = $props();
   let mode = $state<CommentDisplayMode>('markers'), ready = $state(false), busy = $state(false), error = $state('');
   let root: HTMLDivElement;
   function restoreInputSelection() {
@@ -29,7 +29,7 @@
     return () => { disposed = true; browser.storage.onChanged.removeListener(sync); };
   });
   async function change(value: string | null) {
-    if (!isCommentDisplayMode(value) || !ready || busy || concealed) return;
+    if (!isCommentDisplayMode(value) || !ready || busy) return;
     busy = true; error = '';
     try {
       const result = await browser.runtime.sendMessage({type: 'inscribo:comments', operation: 'display-mode', mode: value});
@@ -40,14 +40,14 @@
     finally { busy = false; await tick(); restoreInputSelection(); }
   }
 </script>
-<div bind:this={root} class="comment-visibility" class:concealed aria-hidden={concealed}>
+<div bind:this={root} class="comment-visibility">
   <SegmentedControl class="comment-display-control segmented-control" name="comment-display" value={mode}
-    disabled={!ready || busy || concealed} aria-label={t('Comment display')}
+    disabled={!ready || busy} aria-label={t('Comment display')}
     ids={{ item: value => 'comment-mode-' + value }} onValueChange={({ value }) => { void change(value); }}>
     <SegmentedControl.Control>
       <SegmentedControl.Indicator />
       {#each options as option (option.value)}
-        <Hint text={t(option.label)} triggerId={'comment-mode-' + option.value} disabled={concealed}>
+        <Hint text={t(option.label)} triggerId={'comment-mode-' + option.value}>
           {#snippet children(attributes)}
             <SegmentedControl.Item {...tooltipAttributes(attributes)} value={option.value}>
               <SegmentedControl.ItemHiddenInput aria-label={t(option.label)} onchange={restoreInputSelection} />
@@ -58,10 +58,10 @@
       {/each}
     </SegmentedControl.Control>
   </SegmentedControl>
-  {#if error && !concealed}<p class="comment-visibility-error error" role="alert">{t(error)}</p>{/if}
+  {#if error}<p class="comment-visibility-error error" role="alert">{t(error)}</p>{/if}
 </div>
 <style>
-  .comment-visibility{position:relative;flex:none}.concealed{visibility:hidden}
+  .comment-visibility{position:relative;flex:none}
   :global(.comment-display-control [data-part="control"]){padding:2px;gap:1px}
   :global(.comment-display-control [data-part="item"]){width:26px;min-width:26px;height:30px;padding:4px}
   :global(.comment-display-control [data-part="item-text"]){display:flex;align-items:center;justify-content:center}

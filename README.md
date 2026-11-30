@@ -37,7 +37,7 @@ The five-step Getting started guide covers initialization, opening a saved note,
 
 Opening is recorded when a saved note’s detail editor or its text on the page is displayed. A new unsaved draft does not count. Tutorial definitions use stable step IDs; one panel state manages loading, cross-panel updates and duplicate events.
 
-Completed step numbers catch a warm Inscribo-colored glint before becoming checks. Five small local acknowledgement flags retain which effects have finished, separately from progress. Closed panels, settings, note details, blackout, background documents and offscreen indicators defer playback; interrupted effects replay on the next visible visit. Checks advance strictly in step order, even when later conditions are already fulfilled. Playback waits 900 ms after the indicator becomes visible, with a 650 ms pause after each effect before the next. Leaving the view cancels the wait; returning starts it again. Reduced motion uses a quiet check-only transition. A step’s description stays visible through its check effect, then folds away. After the final description closes, the guide rests for one second, then fades and collapses over half a second. Reduced motion uses a short fade without collapsing animation.
+Completed step numbers catch a warm Inscribo-colored glint before becoming checks. Five small local acknowledgement flags retain which effects have finished, separately from progress. Closed panels, settings, note details, background documents and offscreen indicators defer playback; interrupted effects replay on the next visible visit. Checks advance strictly in step order, even when later conditions are already fulfilled. Playback waits 900 ms after the indicator becomes visible, with a 650 ms pause after each effect before the next. Leaving the view cancels the wait; returning starts it again. Reduced motion uses a quiet check-only transition. A step’s description stays visible through its check effect, then folds away. After the final description closes, the guide rests for one second, then fades and collapses over half a second. Reduced motion uses a short fade without collapsing animation.
 
 1. Select text on a normal HTML page and choose **Add note** from the context menu.
 2. A new note starts with the page title and a line break, fully selected. Type to replace it, or move to the end to keep it. This initial text alone does not count as an unsaved edit; existing notes are never prefixed again.
@@ -49,8 +49,6 @@ The Chrome toolbar icon follows the same three visibility states as the panel, i
 Opening a note replaces the list with its detail editor. **Back to notes** restores the previous scope and list position, asking before discarding edits. Saving keeps the editor open. Settings can be opened without losing the draft; drafts are not durable if Chrome destroys the panel.
 
 On the page, a marker opens a popover with edit, delete, and global display controls. Deletion requires confirmation; only Delete and Cancel remain during confirmation. In-page drafts survive page reindexing; conflicting edits are rejected. While editing or saving, Close and visibility controls are hidden; Save and Cancel return to the usual controls after saving or cancelling. Use the footer or **Show notes on this page** to restore hidden notes.
-
-The header contains Refresh, the eye button, and Settings. The eye button hides only the side panel with one click and restores it with a double-click. It does not hide notes on the web page.
 
 ## Browse the list
 

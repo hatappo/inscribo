@@ -34,7 +34,7 @@ test('The five-step tutorial records actions, survives reload, and keeps the too
   assert.equal(await panel.locator('#note-search').count(),0);
   const header = panel.getByRole('banner');
   assert.equal((await header.boundingBox()).y,0);
-  for (const id of ['refresh-bookmarks','privacy-toggle','settings-toggle']) {
+  for (const id of ['refresh-bookmarks','settings-toggle']) {
     assert.equal(await header.locator('#'+id).isVisible(),true);
   }
   const footer=panel.locator('footer.extension-footer');

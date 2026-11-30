@@ -214,9 +214,6 @@ test('Footer display modes synchronize panels and retain selection on failure', 
   await panel.getByRole('radio',{name:'Hide notes',exact:true}).press('ArrowRight');
   await panel.getByRole('alert').filter({hasText:'Could not save note display settings'}).waitFor();
   assert.equal(await panel.getByRole('radio',{name:'Hide notes',exact:true}).isChecked(),true);
-  await panel.locator('#privacy-toggle').click();
-  assert.equal(await panel.locator('.comment-display-control').isVisible(),false);
-  assert.equal(await panel.getByRole('alert').count(),0);
 });
 
 

@@ -67,10 +67,6 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
   await view.getByRole('heading', {name:'Work',exact:true}).waitFor();
   assert.equal(await search.inputValue(), 'ＳＰＥＣ');
   assert.equal(await view.getByRole('link').count(), 2);
-  await panel.locator('#privacy-toggle').click();
-  await view.waitFor({state:'detached'});
-  await panel.locator('#privacy-toggle').dblclick();
-  await view.getByRole('link', {name:/Spec.*Project B/}).waitFor();
   await search.fill('');
   await view.getByRole('button', {name:'Archive',exact:true}).click();
   await view.getByRole('heading', {name:'Archive',exact:true}).waitFor();

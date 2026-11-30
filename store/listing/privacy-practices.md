@@ -14,8 +14,7 @@ and browse the Chrome bookmarks that store notes and other saved links.
 ### storage
 
 Stores local preferences (language, note display mode, folder ID and custom marker),
-onboarding completion flags, and temporary session state for drafts, navigation and
-side-panel blackout. It does not upload this information or use storage.sync.
+onboarding completion flags, and temporary session state for drafts and navigation. It does not upload this information or use storage.sync.
 
 ### activeTab
 

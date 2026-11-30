@@ -39,7 +39,7 @@ test('An interrupted completion effect replays after reopening and is acknowledg
   assert.equal(await reopened.locator('[data-celebrating]').count(),0);
 });
 
-test('Hidden settings, blackout and offscreen indicators do not consume a completion effect', {timeout:30000},async t=>{
+test('Settings and offscreen indicators do not consume a completion effect', {timeout:30000},async t=>{
   const {panel}=await setup(t);await panel.bringToFront();
   await panel.evaluate(keys=>chrome.storage.local.set(Object.fromEntries(keys.map(key=>[key,true]))),celebrationIds.filter(id=>id!=='openedNote').map(seenKey));
   await panel.locator('#settings-toggle').click();
@@ -47,11 +47,8 @@ test('Hidden settings, blackout and offscreen indicators do not consume a comple
   await panel.waitForTimeout(1500);
   assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialCelebrated:openedNote')))['tutorialCelebrated:openedNote'],undefined);
   assert.equal(await panel.locator('[data-celebrating]').count(),0);
-  await panel.locator('#settings-toggle').click();await panel.locator('[data-step-id=openedNote] [data-celebrating]').waitFor();
-  await panel.locator('#privacy-toggle').click();await panel.waitForTimeout(1500);
-  assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialCelebrated:openedNote')))['tutorialCelebrated:openedNote'],undefined);
   await panel.evaluate(()=>{const spacer=document.createElement('div');spacer.style.height='1600px';spacer.id='test-spacer';document.querySelector('.onboarding').before(spacer);document.getElementById('page-comments').scrollTop=0;});
-  await panel.locator('#privacy-toggle').dblclick();await panel.waitForTimeout(1500);
+  await panel.locator('#settings-toggle').click();await panel.waitForTimeout(1500);
   assert.equal((await panel.evaluate(()=>chrome.storage.local.get('tutorialCelebrated:openedNote')))['tutorialCelebrated:openedNote'],undefined);
   await panel.locator('[data-step-id=openedNote]').scrollIntoViewIfNeeded();
   await panel.locator('[data-step-id=openedNote] [data-celebrating]').waitFor();await waitCelebrated(panel,'openedNote');
@@ -148,7 +145,4 @@ test('Adoption toast is temporary, localized, dismissible and never restored on 
   await panel.locator('#settings-toggle').click();
   await panel.getByRole('button',{name:'リフレッシュ',exact:true}).click();
   await toast.waitFor();await toast.getByRole('button',{name:'閉じる',exact:true}).click();await toast.waitFor({state:'detached'});
-  await panel.getByRole('button',{name:'リフレッシュ',exact:true}).click();await toast.waitFor();
-  await panel.locator('#privacy-toggle').click();
-  await toast.waitFor({state:'detached'});
 });

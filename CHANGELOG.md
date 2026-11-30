@@ -59,7 +59,7 @@ build; Chrome Web Store publication is separate.
 - Chrome-compatible bookmark HTML import/export, preserving folder structure, previewing conflicts and skipping duplicates. JSON transfer is not included.
 - Settings for language and markers, bookmark-folder access, manual refresh, and temporary operation feedback.
 - English, Spanish, Japanese, Latin and Simplified Chinese interfaces and linked READMEs.
-- A compact footer with blackout protection and a delayed decorative wordmark animation.
+- A compact footer with a delayed decorative wordmark animation.
 - Independent builds, packaging, CI, and unit and browser regression tests.
 
 ### Changed

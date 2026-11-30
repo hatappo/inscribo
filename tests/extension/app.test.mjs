@@ -16,7 +16,7 @@ async function openPanel(t,locale='en-US') {
   const page=await context.newPage();page.setDefaultTimeout(7000);
   const requests=[];context.on('request',request=>{if(/^https?:/.test(request.url()))requests.push(request.url());});
   await page.goto('chrome-extension://'+id+'/sidepanel.html');
-  await page.waitForFunction(()=>document.querySelector('.panel-content')&&!document.querySelector('.panel-content').classList.contains('concealed'));
+  await page.getByRole('banner').waitFor();
   return {page,context,requests,worker};
 }
 test('The packaged extension is standalone, with optional bookmark permission and no frames',()=>{
@@ -64,37 +64,12 @@ test('Language settings persist, synchronize panels and keep the editor draft in
   await other.getByRole('button',{name:'Inscribo の設定',exact:true}).click();await chooseLanguage(other,'en');
   await page.getByLabel('Note',{exact:true}).waitFor();assert.equal(await page.getByLabel('Note',{exact:true}).inputValue(),'Keep my draft');
 });
-test('Blackout persists and synchronizes; one click hides and two restore without losing the draft', {timeout:30000},async t=>{
-  const {page,context}=await openPanel(t);
-  await page.evaluate(()=>chrome.storage.session.set({commentDraft:{url:'https://example.test/#:~:text=quote',title:'Title',requestId:crypto.randomUUID()}}));
-  await page.getByLabel('Note',{exact:true}).fill('Sensitive draft');
-  const toggle = page.locator('#privacy-toggle');
-  const openEye = toggle.locator('svg:visible circle');
-  assert.equal(await openEye.count(),1);
-  await toggle.hover();
-  assert.equal(await openEye.count(),0);
-  assert.equal(await page.locator('.panel-body').isVisible(),true);
-  await page.locator('#privacy-toggle').click();assert.equal(await page.locator('.panel-body').isVisible(),false);
-  await toggle.locator('.privacy-action svg circle').waitFor();
-  assert.equal(await openEye.count(),1);
-  await page.mouse.move(0,0);
-  assert.equal(await openEye.count(),0);
-  const other=await context.newPage();await other.goto(page.url());await other.waitForFunction(()=>!document.querySelector('#privacy-toggle')?.disabled);
-  assert.equal(await other.locator('.panel-body').isVisible(),false);
-  await other.locator('#privacy-toggle').click();assert.equal(await other.locator('.panel-body').isVisible(),false);
-  await other.locator('#privacy-toggle').dblclick();await other.locator('.panel-body').waitFor();await page.locator('.panel-body').waitFor();
-  assert.equal(await page.getByLabel('Note',{exact:true}).inputValue(),'Sensitive draft');
-});
-test('Failed privacy writes keep notes hidden and a failed language write keeps the selected language', {timeout:30000},async t=>{
+test('A failed language write keeps the selected language', {timeout:30000},async t=>{
   const {page}=await openPanel(t);
   await page.getByRole('button',{name:'Inscribo settings',exact:true}).click();
   await page.evaluate(()=>{chrome.storage.local.set=async()=>{throw Error('Storage unavailable');};});
   await chooseLanguage(page,'ja');await page.getByRole('alert').filter({hasText:'Could not save the language'}).waitFor();
   assert.equal(await page.locator('#extension-language').getAttribute('data-value'),'auto');
-  await page.evaluate(()=>{chrome.storage.session.set=async()=>{throw Error('Storage unavailable');};});
-  await page.locator('#privacy-toggle').click();await page.getByRole('alert').filter({hasText:'Could not save visibility'}).waitFor();
-  assert.equal(await page.locator('.panel-body').isVisible(),false);
-  await page.locator('#privacy-toggle').dblclick();assert.equal(await page.locator('.panel-body').isVisible(),false);
 });
 
 
@@ -136,7 +111,7 @@ for(const [locale,language,title] of [
 });
 
 
-test('Language menu supports keyboard selection, Escape and blackout without leaking its popup', {timeout:30000},async t=>{
+test('Language menu supports keyboard selection and dismissal with Escape', {timeout:30000},async t=>{
   const {page}=await openPanel(t);await page.locator('#settings-toggle').click();
   const trigger=page.locator('#extension-language');
   await trigger.focus();await page.keyboard.press('ArrowDown');
@@ -154,9 +129,6 @@ test('Language menu supports keyboard selection, Escape and blackout without lea
   await page.waitForFunction(()=>document.activeElement===document.getElementById('extension-language') && document.getElementById('extension-language').getAttribute('aria-expanded')==='false');
   assert.equal(await trigger.getAttribute('data-value'),'zh');
   await menu.waitFor({state:'hidden'});
-  await openLanguageMenu(page);await menu.waitFor();
-  await page.evaluate(()=>chrome.storage.session.set({privacyMode:true}));
-  await page.locator('.panel-body').waitFor({state:'hidden'});assert.equal(await menu.isVisible(),false);
 });
 
 

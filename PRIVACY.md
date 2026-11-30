@@ -31,8 +31,8 @@ backend is used.
   stored locally. Uploaded images and typed emoji are converted to a small PNG
   on your device. Tutorial flags record completion of a few setup actions; they
   are not sent as analytics.
-- **Temporary state.** Draft/navigation information, page-location status, and
-  blackout state can be held in memory or Chrome session storage. Search text and
+- **Temporary state.** Draft/navigation information and page-location status
+  can be held in memory or Chrome session storage. Search text and
   the note list are processed locally. They are not submitted to a search service.
 
 ## When page access occurs
@@ -67,8 +67,7 @@ also be able to read them.
 
 Inscribo displays annotation text in the document of the page being annotated.
 Page scripts may be able to inspect that displayed text. Do not treat an on-page
-annotation as secret from that page. The side-panel blackout is a visual display
-control, not encryption or an access-control boundary.
+annotation as secret from that page.
 
 Favicons use Chrome's built-in favicon facility, without an external favicon
 provider or a separate Inscribo image database. Chrome manages that facility.
