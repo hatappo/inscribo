@@ -65,7 +65,7 @@ Quaestio celatur si in ambitu All/This page nulla nota est. Si quaestio in ambit
 
 ## Paginas signatas inspicere
 
-Elige **Paginae signatae** ut seriem paginarum signatarum Chrome inspicias. Quaeque tabella prima quattuor elementa scrinii ostendit. Nexum statim aperire potes, nomen scrinii eligere ut omnia eius elementa videas, vel per iter supra nomen redire. Quaesitio titulos et inscriptiones in scrinio eiusque scriniis interioribus invenit atque locum cuiusque paginae ostendit. Mutationes in Chrome sponte apparent. In capite tabulae **Renovare** elige ut notae et paginae signatae denuo legantur, servatis scrinio et verbis quaesitis. Ad scrinium ordinandum administratorem paginarum signatarum Chrome aperi.
+Elige **Paginae signatae** ut seriem paginarum signatarum Chrome inspicias. Quaeque tabella prima quattuor elementa scrinii ostendit. Nexum statim aperire potes, nomen scrinii eligere ut omnia eius elementa videas, vel per iter supra nomen redire. Ut inscriptionem videas, indicem super nexum move vel ad nexum clave Tab accede. Quaesitio titulos et inscriptiones in scrinio eiusque scriniis interioribus invenit atque locum cuiusque paginae ostendit. Mutationes in Chrome sponte apparent. In capite tabulae **Renovare** elige ut notae et paginae signatae denuo legantur, servatis scrinio et verbis quaesitis. Ad scrinium ordinandum administratorem paginarum signatarum Chrome aperi.
 
 ## Optiones
 

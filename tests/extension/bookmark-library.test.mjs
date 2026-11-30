@@ -43,6 +43,8 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
     await tooltip.waitFor({state:'hidden'});
   }
   assert.deepEqual((await card.getByRole('link').allTextContents()).map(title => title.trim()), ['Home','News']);
+  await card.getByRole('link', {name:'Home'}).hover();
+  await panel.getByRole('tooltip', {name:'https://reading.example.test/Home',exact:true}).waitFor();
   const opened = context.waitForEvent('page');
   await card.getByRole('link', {name:'Home'}).click();
   await (await opened).waitForURL('https://reading.example.test/Home');
@@ -52,6 +54,10 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
   await search.fill('ＳＰＥＣ');
   await view.getByRole('link', {name:/Spec.*Project A › Archive/}).waitFor();
   assert.equal(await view.getByRole('link').count(), 2);
+  for (const [project, url] of [['Project A', 'a'], ['Project B', 'b']]) {
+    await view.getByRole('link', {name:new RegExp('Spec.*' + project)}).hover();
+    await panel.getByRole('tooltip', {name:'https://reading.example.test/' + url,exact:true}).waitFor();
+  }
   // A failed native read must offer a retry that keeps the current folder and query.
   await panel.evaluate(() => {
     const getTree = chrome.bookmarks.getTree.bind(chrome.bookmarks);
@@ -84,4 +90,47 @@ test('Folder cards preserve native order, navigate arbitrary depths, and search 
   await view.getByText('No matching bookmarks.').waitFor();
   assert.equal(await panel.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   assert.equal(await worker.evaluate(async () => (await chrome.storage.local.get('commentBookmarkFolderId')).commentBookmarkFolderId), undefined);
+});
+
+test('Search controls match and the breadcrumb row keeps its height at every folder depth', async t => {
+  const {panel, worker} = await setup(t);
+  await panel.setViewportSize({width:320, height:740});
+  const longName = 'Reference material for an unusually long research project';
+  await worker.evaluate(async longName => {
+    const {commentBookmarkFolderId:parentId} = await chrome.storage.local.get('commentBookmarkFolderId');
+    await chrome.bookmarks.create({parentId, title:'Note', url:'https://reading.example.test/#:~:text=note'});
+    const [root] = await chrome.bookmarks.getTree();
+    const bar = root.children.find(node => node.folderType === 'bookmarks-bar');
+    const folder = await chrome.bookmarks.create({parentId:bar.id, title:longName});
+    const child = await chrome.bookmarks.create({parentId:folder.id, title:'Archive'});
+    await chrome.bookmarks.create({parentId:child.id, title:'Reading', url:'https://reading.example.test/article?q=one#two'});
+  }, longName);
+  await panel.locator('#note-search').waitFor();
+  const searchStyle = element => {
+    const style = getComputedStyle(element);
+    return [style.height, style.border, style.borderRadius, style.backgroundColor, style.padding];
+  };
+  const frame = panel.locator('.panel-search-control:visible');
+  const noteStyle = await frame.evaluate(searchStyle);
+  await panel.getByRole('button', {name:'Bookmarks',exact:true}).click();
+  const view = panel.locator('.library');
+  const barName = await view.getByRole('heading', {level:1}).innerText();
+  assert.deepEqual(await frame.evaluate(searchStyle), noteStyle);
+  await view.getByRole('button', {name:'All bookmarks',exact:true}).click();
+  const searchTop = () => frame.evaluate(element => element.getBoundingClientRect().top);
+  const rootTop = await searchTop();
+  assert.equal(await view.locator('.crumbs button').count(), 0);
+  for (const name of [barName, longName, 'Archive']) {
+    await view.getByRole('button', {name,exact:true}).click();
+    await view.getByRole('heading', {name,exact:true,level:1}).waitFor();
+    assert.equal(await searchTop(), rootTop);
+  }
+  assert.equal(await view.locator('.crumbs').evaluate(element => element.scrollWidth > element.clientWidth), true);
+  const search = view.getByRole('searchbox');
+  await search.fill('Reading');
+  await view.getByRole('button', {name:'Clear search'}).click();
+  assert.equal(await search.inputValue(), '');
+  assert.equal(await search.evaluate(input => input === document.activeElement), true);
+  await panel.keyboard.press('Tab');
+  await panel.getByRole('tooltip', {name:'https://reading.example.test/article?q=one#two',exact:true}).waitFor();
 });
