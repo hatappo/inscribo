@@ -57,7 +57,6 @@
   <p class="help">{t('Static PNG, JPEG or WebP, up to 5 MB and 4096 × 4096 pixels. Resized to 128 × 128 and saved on this device.')}</p>
   <Dialog open={emojiOpen} onOpenChange={({open}) => { if (!busy) { emojiOpen = open; error = ''; } }} initialFocusEl={() => document.getElementById('marker-emoji')} closeOnInteractOutside={!busy} closeOnEscape={!busy}>
     <div class="icon-actions">
-      <span class="marker-preview" aria-hidden="true">{#if image}<img src={image} alt="" />{:else}{@html markerIcon}{/if}</span>
       <div class="icon-choices">
         <IconAction id="choose-image" label={t('Choose image')} icon={imageIcon} disabled={!ready || busy} onclick={() => imageInput.click()} />
         <input bind:this={imageInput} id="marker-image-file" type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('Choose image')} hidden disabled={!ready || busy} onchange={upload} />
@@ -67,6 +66,7 @@
           {/snippet}
         </Hint>
       </div>
+      <span class="marker-preview" aria-hidden="true">{#if image}<img src={image} alt="" />{:else}{@html markerIcon}{/if}</span>
     </div>
     {#if image}<div class="icon-reset"><button class="btn btn-sm preset-tonal" disabled={!ready || busy} onclick={reset}>{t('Restore default icon')}</button></div>{/if}
     {#if emojiOpen}
@@ -91,7 +91,7 @@
 </section>
 <style>
   .marker-settings{border-top:1px solid var(--color-surface-200-800);margin-top:24px;padding-top:4px}
-  .icon-actions{display:flex;align-items:center;gap:24px}.icon-choices{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.icon-reset{margin:8px 0 0 54px}
+  .icon-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}.icon-choices{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.icon-reset{margin-top:8px}
   .marker-preview{width:30px;height:30px;display:grid;place-items:center;flex-shrink:0}.marker-preview :global(svg),.marker-preview img{width:100%;height:100%}
   .emoji-form{margin-top:14px}.emoji-controls{display:flex;align-items:center;gap:10px}.emoji-form #marker-emoji{width:56px;height:38px;padding:4px 6px;text-align:center;font-size:22px;line-height:1.2}.emoji-controls{margin-top:14px}
   :global(.emoji-backdrop){position:fixed;inset:0;background:#0005;z-index:200}:global(.emoji-positioner){position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:201}:global(.emoji-dialog){width:min(100%,320px);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid var(--color-surface-300-700);border-radius:12px;background:var(--color-surface-50-950);box-shadow:0 16px 48px #0003}:global(.emoji-dialog [data-part=title]){margin:0 0 8px;font-size:16px;font-weight:600}:global(.emoji-dialog [data-part=description]){font-size:12px;color:var(--color-surface-600-400)}

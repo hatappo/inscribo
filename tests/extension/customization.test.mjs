@@ -202,8 +202,17 @@ test('Emoji markers are rasterized locally, validate one emoji, persist and leav
   assert.equal(await panel.locator('.marker-preview img').getAttribute('src'),saved);
   await panel.setViewportSize({width:320,height:900});await panel.screenshot({path:'/tmp/inscribo-emoji-settings.png'});
   assert.ok(await panel.locator('#settings').evaluate(el=>el.scrollWidth<=el.clientWidth));
-  const imageButton=await panel.locator('#choose-image').boundingBox(),emojiButton=await panel.getByRole('button',{name:'Choose emoji',exact:true}).boundingBox(),resetButton=await panel.locator('.icon-reset').boundingBox();
-  assert.ok(Math.abs(imageButton.y-emojiButton.y)<2);assert.ok(resetButton.y>=imageButton.y+imageButton.height);
+  const bounds = selector => panel.locator(selector).boundingBox();
+  const [imageButton, emojiButton, preview, row, resetButton, importButton, exportButton] = await Promise.all([
+    '#choose-image', '#choose-emoji', '.marker-preview', '.icon-actions', '.icon-reset button', '#import-bookmarks', '#export-bookmarks'
+  ].map(bounds));
+  assert.equal(imageButton.x,importButton.x);
+  assert.equal(emojiButton.x,exportButton.x);
+  assert.equal(imageButton.y,emojiButton.y);
+  assert.equal(preview.x+preview.width,row.x+row.width);
+  assert.ok(preview.x>=emojiButton.x+emojiButton.width);
+  assert.equal(resetButton.x,imageButton.x);
+  assert.ok(resetButton.y>=imageButton.y+imageButton.height);
   await panel.getByRole('button',{name:'Choose emoji',exact:true}).click();
   await panel.getByRole('dialog',{name:'Choose emoji',exact:true}).screenshot({path:'/tmp/inscribo-emoji-dialog.png'});
   await panel.getByRole('button',{name:'Cancel',exact:true}).click();
