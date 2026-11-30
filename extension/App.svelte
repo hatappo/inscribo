@@ -139,7 +139,8 @@
       <Hint text={privacyLabel} disabled={!privacyReady} triggerId="privacy-toggle">
         {#snippet children(attributes)}
           <button {...tooltipAttributes(attributes)} id="privacy-toggle" class="btn icon-button" disabled={!privacyReady || privacyBusy} aria-label={privacyLabel} onclick={togglePrivacy}>
-            {@html concealed ? eyeClosedIcon : eyeIcon}
+            <span class="privacy-current" aria-hidden="true">{@html concealed ? eyeClosedIcon : eyeIcon}</span>
+            <span class="privacy-action" aria-hidden="true">{@html concealed ? eyeIcon : eyeClosedIcon}</span>
           </button>
         {/snippet}
       </Hint>

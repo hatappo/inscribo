@@ -21,6 +21,10 @@ main{padding:20px 16px;overflow-y:auto}h1{font-size:18px;margin:0 0 12px}h2{font
 .extension-footer{flex:none;gap:0;padding:1px 8px;border-top:1px solid var(--color-surface-200-800);background:var(--color-surface-50-950)}.footer-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:4px;min-height:42px}.footer-content{min-width:0}.footer-actions{align-items:center;gap:2px}
 .extension-footer.concealed{background:#000;border-color:#000}.extension-footer.concealed .footer-content{visibility:hidden}.extension-footer.concealed .icon-button{color:#a3a3a3}.privacy-error{color:#fca5a5;margin:0;font-size:11px}
 #privacy-toggle{touch-action:manipulation}
+#privacy-toggle .privacy-current{display:flex}
+#privacy-toggle .privacy-action{display:none}
+#privacy-toggle:is(:hover,:focus-visible):enabled .privacy-current{display:none}
+#privacy-toggle:is(:hover,:focus-visible):enabled .privacy-action{display:flex}
 .segmented-control{display:inline-flex}.segmented-control [data-part=item]{display:flex;align-items:center;justify-content:center;margin:0;padding:0}.segmented-control [data-part=item-text]{display:inline-flex;align-items:center}
 .hint-positioner{z-index:100;pointer-events:none}.inscribo-tooltip{pointer-events:none;z-index:100;max-width:min(320px,calc(100vw - 24px));padding:7px 10px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 
