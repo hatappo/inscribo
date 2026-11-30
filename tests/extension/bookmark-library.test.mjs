@@ -108,14 +108,20 @@ test('Search controls match and the breadcrumb row keeps its height at every fol
   await panel.locator('#note-search').waitFor();
   const searchStyle = element => {
     const style = getComputedStyle(element);
-    return [style.height, style.border, style.borderRadius, style.backgroundColor, style.padding];
+    return [style.height, style.border, style.borderRadius, style.backgroundColor, style.padding,
+      style.boxShadow, style.outlineStyle, style.outlineWidth, style.outlineOffset,
+      style.outlineStyle === 'none' ? null : style.outlineColor];
   };
   const frame = panel.locator('.panel-search-control:visible');
   const noteStyle = await frame.evaluate(searchStyle);
+  await panel.locator('#note-search').focus();
+  const focusedNoteStyle = await frame.evaluate(searchStyle);
   await panel.getByRole('button', {name:'Bookmarks',exact:true}).click();
   const view = panel.locator('.library');
   const barName = await view.getByRole('heading', {level:1}).innerText();
   assert.deepEqual(await frame.evaluate(searchStyle), noteStyle);
+  await view.getByRole('searchbox').focus();
+  assert.deepEqual(await frame.evaluate(searchStyle), focusedNoteStyle);
   await view.getByRole('button', {name:'All bookmarks',exact:true}).click();
   const searchTop = () => frame.evaluate(element => element.getBoundingClientRect().top);
   const rootTop = await searchTop();
