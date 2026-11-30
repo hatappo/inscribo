@@ -22,10 +22,10 @@ npm run build
 - `npm run dev`：WXT 开发模式。
 - `npm run check`：代码检查、类型检查、单元测试和生产构建。
 - `npm run test:browser`：在隔离的 Chromium 配置文件中运行测试。
-- `npm run zip`：生成 `extension/.output/inscribo-0.1.2-chrome.zip`。
+- `npm run zip`：生成 `extension/.output/inscribo-0.2.0-chrome.zip`。
 - `node scripts/capture-tutorial.mjs`：构建后使用临时Chromium数据重新生成裁剪后的教程截图。
 
-当前版本为 `0.1.2`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
+当前版本为 `0.2.0`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
 
 浏览器测试按功能分组，最多同时运行四个隔离的 Chromium 实例。标志文字的变化顺序使用虚拟时钟验证，动画视觉检查仍使用真实时间。CI 在拉取请求和推送到 main 时运行，自动取消被新提交取代的执行，也支持手动运行。版本标签仅运行 Release 工作流。
 

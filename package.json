@@ -1,6 +1,6 @@
 {
   "name": "inscribo",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "Personal notes on any web page, saved in browser bookmarks.",
   "type": "module",
