@@ -39,7 +39,6 @@ try {
   // Only this disposable capture copy bypasses the native permission prompt.
   manifest.permissions.push('bookmarks');
   manifest.optional_permissions = manifest.optional_permissions.filter(permission=>permission!=='bookmarks');
-  delete manifest.homepage_url;
   await writeFile(manifestPath, JSON.stringify(manifest));
   context = await chromium.launchPersistentContext(profile, {
     channel:'chromium', headless:true, locale:'en-US', colorScheme:'light',
@@ -95,6 +94,28 @@ try {
   await bookmarks.goto('chrome://bookmarks/?id='+folderId);
   await bookmarks.getByText('A calmer page leaves room to think.',{exact:false}).first().waitFor();
   await compose(canvas,'screenshots/03-bookmarks.png','Your notes are your bookmarks.','NO ACCOUNT. NO SEPARATE BACKEND.',await bookmarks.screenshot({animations:'disabled'}),await panel.screenshot({animations:'disabled'}));
+  const shelfId = await worker.evaluate(async articleUrl => {
+    const [root] = await chrome.bookmarks.getTree();
+    const bar = root.children.find(node => node.folderType === 'bookmarks-bar');
+    const shelf = await chrome.bookmarks.create({parentId:bar.id, title:'Reading shelf'});
+    const create = (parentId, title, url) => chrome.bookmarks.create({parentId, title, url});
+    await create(shelf.id, 'The art of noticing', articleUrl);
+    const design = await create(shelf.id, 'Design & attention');
+    await create(design.id, 'Quiet design', 'https://studio.example/quiet-design');
+    await create(design.id, 'A guide to margins', 'https://studio.example/margins');
+    const everyday = await create(shelf.id, 'Everyday observations');
+    await create(everyday.id, 'Slow mornings', 'https://garden.example/slow-mornings');
+    return shelf.id;
+  }, articleUrl);
+  await bookmarks.goto('chrome://bookmarks/?id='+shelfId);
+  await bookmarks.getByText('The art of noticing',{exact:true}).waitFor();
+  await panel.getByRole('button',{name:'Bookmarks',exact:true}).click();
+  await panel.getByRole('button',{name:'Reading shelf',exact:true}).click();
+  const readingLink = panel.getByRole('link',{name:'Slow mornings',exact:true});
+  await readingLink.hover();
+  await panel.getByRole('tooltip',{name:await readingLink.getAttribute('href'),exact:true}).waitFor();
+  await compose(canvas,'screenshots/04-folders.png','Browse your bookmark folders in the side panel.','CHROME BOOKMARKS',
+    await bookmarks.screenshot({animations:'disabled'}),await panel.screenshot({animations:'disabled'}));
   const icon = await readFile(path.join(build,manifest.icons['128']));
   await save('icon-128.png',icon);
   for (const [file,width,height,large] of [

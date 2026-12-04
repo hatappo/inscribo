@@ -42,7 +42,7 @@ npm run store:verify
 The generator uses the built extension in a **disposable Chrome profile**, a
 fictional article, and synthetic bookmarks. It never opens your actual Chrome
 profile or reads your bookmarks. Network requests from the fixture are intercepted.
-Only the copied capture build pre-grants bookmarks and suppresses the example URL;
+Only the copied capture build pre-grants bookmarks;
 the production manifest is unchanged. Screenshot compositions use actual product
 captures with a short editorial heading outside them. The extension is captured in
 English; Chrome’s native bookmark manager follows the capture machine’s OS language.
@@ -56,9 +56,12 @@ fixture and copy, not generated output. Re-run after UI changes.
 | `screenshots/01-annotate.png` | 1280 × 800 | A note beside its source passage and the note list |
 | `screenshots/02-search.png` | 1280 × 800 | Search and hashtag filtering |
 | `screenshots/03-bookmarks.png` | 1280 × 800 | Native bookmark storage and settings |
+| `screenshots/04-folders.png` | 1280 × 800 | Bookmark folder cards, breadcrumbs and link URL preview |
 | `promotional/small-440x280.png` | 440 × 280 | Small promotional tile |
 | `promotional/marquee-1400x560.png` | 1400 × 560 | Optional marquee artwork |
 | `metadata.json` | — | Source revision, build version and image inventory |
+
+Screenshots and promotional tiles use 24-bit RGB PNG with no transparency.
 
 The generated icon uses the same artwork as the extension. For store packaging,
 keep the 128px manifest icon consistent with `icon-128.png`; the generator checks

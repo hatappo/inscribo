@@ -12,6 +12,7 @@ const expected = {
   'screenshots/01-annotate.png':[1280,800],
   'screenshots/02-search.png':[1280,800],
   'screenshots/03-bookmarks.png':[1280,800],
+  'screenshots/04-folders.png':[1280,800],
   'promotional/small-440x280.png':[440,280],
   'promotional/marquee-1400x560.png':[1400,560],
 };
@@ -23,6 +24,11 @@ for (const [file,dimensions] of Object.entries(expected)) {
   assert.deepEqual([buffer.readUInt32BE(16),buffer.readUInt32BE(20)],dimensions,file);
   assert.equal(buffer[24],8,file+' must use 8-bit color channels');
   assert.equal(buffer[25],file==='icon-128.png' ? 6 : 2,file+' must use RGBA for the icon, RGB for listing artwork');
+  if (file !== 'icon-128.png') {
+    for (let offset = 8; offset < buffer.length; offset += 12 + buffer.readUInt32BE(offset)) {
+      assert.notEqual(buffer.toString('ascii',offset+4,offset+8),'tRNS',file+' must be fully opaque');
+    }
+  }
   const record = metadata.images.find(image=>image.file===file);
   assert.ok(record,'Missing metadata for '+file);
   assert.equal(record.sha256,createHash('sha256').update(buffer).digest('hex'),file+' changed after generation');
@@ -39,4 +45,4 @@ const disclosures = await readFile(path.join(root,'store/listing/privacy-practic
 for (const permission of [...manifest.permissions,...manifest.optional_permissions,...manifest.host_permissions]) {
   assert.ok(disclosures.includes(permission),'Undocumented permission: '+permission);
 }
-console.log('Verified six PNG dimensions/color formats/hashes, manifest icon, copy limits, version and permission coverage.');
+console.log('Verified store image dimensions, color formats, hashes, manifest icon, copy limits, version and permission coverage.');
