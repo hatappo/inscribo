@@ -398,6 +398,47 @@ test('Native Add note opens an inline draft, gates creation to its document and 
   await page.screenshot({path:'/tmp/inscribo-inline-created.png'});
 });
 
+test('Add note saves selected Notion block text and finds it again outside editing controls', {timeout:30000}, async t => {
+  const env = await setup(t, 'en-US', true, true);
+  const {page, panel, worker, tabId} = env;
+  const body = `<main class="notion-page-content">
+    <div data-block-id="paragraph"><div contenteditable="true" role="textbox" data-content-editable-leaf="true">
+      <strong id="passage">Selected <em>passage</em></strong> in an editable paragraph.
+    </div></div>
+    <div data-block-id="other"><textarea>Private form text</textarea>
+      <div contenteditable="true" id="draft">Selected passage</div>
+    </div>
+  </main>`;
+  const url = 'https://www.notion.so/test-page';
+  await env.context.route(url, route => route.fulfill({contentType:'text/html', body}));
+  await page.goto(url);
+  await beginInline(env, '#passage');
+  const bubble = page.locator('.bubble');
+  await bubble.getByLabel('Note', {exact:true}).fill('Remember this passage');
+  await bubble.getByRole('button', {name:'Save note',exact:true}).click();
+  await bubble.getByText('Remember this passage').waitFor();
+  const [note] = await storedBookmarks(panel);
+  assert.equal(note.url, url + '#:~:text=Selected%20passage');
+  await page.reload();
+  await page.getByRole('button', {name:'Show note',exact:true}).waitFor();
+  await page.locator('#passage').evaluate(el => el.textContent = 'Changed passage');
+  await page.locator('.marker').waitFor({state:'detached'});
+
+  const capture = () => worker.evaluate(tabId => chrome.tabs.sendMessage(tabId, {type:'inscribo:comments-capture'}), tabId);
+  for (const selector of ['#draft', 'textarea']) {
+    await page.locator(selector).evaluate(el => {
+      if (el instanceof HTMLTextAreaElement) { el.select(); return; }
+      getSelection().selectAllChildren(el);
+    });
+    assert.equal((await capture()).error, 'Select some page text first.');
+  }
+  await page.route('https://reading.example.test/other-editor', route => route.fulfill({contentType:'text/html', body}));
+  await page.goto('https://reading.example.test/other-editor');
+  await env.inject();
+  await page.locator('#passage').evaluate(el => getSelection().selectAllChildren(el));
+  assert.equal((await capture()).error, 'Select some page text first.');
+});
+
 test('Inline drafts support initialization, cancellation and reject grants after navigation', {timeout:30000},async t=>{
   const env=await setup(t,'en-US',false,true),{page,panel,worker,tabId}=env;
   await beginInline(env);

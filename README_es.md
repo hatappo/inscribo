@@ -107,7 +107,7 @@ Para migrar desde la extensión original, usa primero su versión con almacenami
 - Las notas son texto plano en una capa con estilos aislados. Las notas visibles forman parte del DOM y no son secretas para la página.
 - No se usan analíticas, API remotas, iframes ni servicios de terceros.
 
-El anclaje admite texto HTML normal, espacios normalizados y coincidencias sin distinguir mayúsculas; no implementa todas las reglas Text Fragment del navegador. No admite formularios, regiones editables, marcos, PDF, canvas ni texto en Shadow DOM. Las citas cortas se conservan completas; las largas usan términos iniciales/finales y contexto cuando hace falta. El índice se limita a un millón de unidades UTF-16. Las actualizaciones responden a eventos y se agrupan, sin sondeo periódico.
+El anclaje admite texto HTML normal, espacios normalizados y coincidencias sin distinguir mayúsculas; no implementa todas las reglas Text Fragment del navegador. En Notion también puedes seleccionar texto en los bloques editables de la página. No admite formularios, otras regiones editables, marcos, PDF, canvas ni texto en Shadow DOM. Las citas cortas se conservan completas; las largas usan términos iniciales/finales y contexto cuando hace falta. El índice se limita a un millón de unidades UTF-16. Las actualizaciones responden a eventos y se agrupan, sin sondeo periódico.
 
 ## Licencia
 

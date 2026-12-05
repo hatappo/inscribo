@@ -91,14 +91,15 @@ export async function selectMode(panel, mode) {
 }
 
 export async function beginInline({page,worker,tabId}, selector='#quote') {
-  await page.locator(selector).evaluate(element=>{
+  const editable = await page.locator(selector).evaluate(element=>{
     const range=document.createRange();range.selectNodeContents(element);
     const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+    return element.isContentEditable;
   });
-  await worker.evaluate(async tabId=>{
+  await worker.evaluate(async ({tabId,editable})=>{
     const tab=await chrome.tabs.get(tabId);
-    for(const listener of globalThis.testMenuClicks) listener({menuItemId:'inscribo-add-comment',frameId:0,editable:false},tab);
-  },tabId);
+    for(const listener of globalThis.testMenuClicks) listener({menuItemId:'inscribo-add-comment',frameId:0,editable},tab);
+  },{tabId,editable});
   await page.locator('.bubble textarea').waitFor();
 }
 

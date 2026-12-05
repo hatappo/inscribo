@@ -107,7 +107,7 @@ Ut ex extensione originali transeas, primum eius versione quae paginas signatas 
 - Notae ut textus simplex in superficie separati stili monstrantur. Notae visibiles tamen pars DOM paginae sunt et ab ea non celantur.
 - Analytica, API remotae, iframe aut ministeria tertiorum non adhibentur.
 
-Locus notarum in textu HTML ordinario quaeritur, spatiis ordinatis et litteris maiusculis minusculisque aequiparatis; non omnes regulae Text Fragment navigatri institutae sunt. Campi formularum, regiones editabiles, tabulae inclusae, PDF, canvas et textus Shadow DOM non sustinentur. Loci breves integri servantur; longi per verba initialia et finalia cum contextu necessario servantur. Index ad 1 000 000 unitates UTF-16 terminatur. Renovationes eventibus excitantur et coalescunt; interrogatio periodica non fit.
+Locus notarum in textu HTML ordinario quaeritur, spatiis ordinatis et litteris maiusculis minusculisque aequiparatis; non omnes regulae Text Fragment navigatri institutae sunt. In Notion etiam textum in partibus paginae quae edi possunt eligere licet. Campi formularum, ceterae regiones editabiles, tabulae inclusae, PDF, canvas et textus Shadow DOM non sustinentur. Loci breves integri servantur; longi per verba initialia et finalia cum contextu necessario servantur. Index ad 1 000 000 unitates UTF-16 terminatur. Renovationes eventibus excitantur et coalescunt; interrogatio periodica non fit.
 
 ## Licentia
 

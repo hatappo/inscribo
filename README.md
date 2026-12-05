@@ -107,7 +107,7 @@ To move from the original extension, first use its bookmark-storage version to m
 - Notes are plain text in a style-isolated overlay. Visible notes remain part of the page DOM and are not secret from that page.
 - No analytics, remote API, iframe, or third-party service is used.
 
-Anchoring handles ordinary rendered HTML text, normalized whitespace, and case-insensitive matching, not every browser Text Fragment rule. Form fields, editable regions, frames, PDFs, canvas, and shadow-root text are unsupported. Short quotes are stored in full; long quotes use leading/trailing terms and context when needed. Indexing is bounded to one million UTF-16 units. Updates are event-driven and debounced, not polled.
+Anchoring handles ordinary rendered HTML text, normalized whitespace, and case-insensitive matching, not every browser Text Fragment rule. On Notion, you can also select text in editable page blocks. Form fields, other editable regions, frames, PDFs, canvas, and shadow-root text are unsupported. Short quotes are stored in full; long quotes use leading/trailing terms and context when needed. Indexing is bounded to one million UTF-16 units. Updates are event-driven and debounced, not polled.
 
 ## License
 
