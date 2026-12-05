@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1 — 2026-12-05
+
+### Fixed
+
+- Create notes from selected text in editable Notion page blocks using the context menu, and restore their markers when the page is reopened.
+
+### Changed
+
+- Add the bookmark folder view to the store screenshot generator and verify that listing screenshots and promotional tiles are opaque RGB images.
+
 ## 0.2.0 — 2026-11-30
 
 ### Added
