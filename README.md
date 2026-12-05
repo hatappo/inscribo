@@ -22,10 +22,10 @@ In `chrome://extensions`, enable Developer mode, choose Load unpacked, and selec
 - `npm run dev`: WXT development mode.
 - `npm run check`: lint, type checking, unit tests, and production build.
 - `npm run test:browser`: tests in isolated Chromium profiles.
-- `npm run zip`: create `extension/.output/inscribo-0.2.0-chrome.zip`.
+- `npm run zip`: create `extension/.output/inscribo-0.2.1-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: after building, regenerate cropped tutorial screenshots using disposable Chromium data.
 
-The current version is `0.2.0`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
+The current version is `0.2.1`. Building or creating a ZIP does not publish a release or a Chrome Web Store listing.
 
 Browser tests are grouped by feature and run in at most four isolated Chromium instances at once. The wordmark sequence uses a virtual clock; visual animation checks remain real-time. CI runs for pull requests and pushes to main, cancels superseded runs, and can be started manually. Version tags run the Release workflow only.
 
@@ -107,7 +107,7 @@ To move from the original extension, first use its bookmark-storage version to m
 - Notes are plain text in a style-isolated overlay. Visible notes remain part of the page DOM and are not secret from that page.
 - No analytics, remote API, iframe, or third-party service is used.
 
-Anchoring handles ordinary rendered HTML text, normalized whitespace, and case-insensitive matching, not every browser Text Fragment rule. Form fields, editable regions, frames, PDFs, canvas, and shadow-root text are unsupported. Short quotes are stored in full; long quotes use leading/trailing terms and context when needed. Indexing is bounded to one million UTF-16 units. Updates are event-driven and debounced, not polled.
+Anchoring handles ordinary rendered HTML text, normalized whitespace, and case-insensitive matching, not every browser Text Fragment rule. On Notion, you can also select text in editable page blocks. Form fields, other editable regions, frames, PDFs, canvas, and shadow-root text are unsupported. Short quotes are stored in full; long quotes use leading/trailing terms and context when needed. Indexing is bounded to one million UTF-16 units. Updates are event-driven and debounced, not polled.
 
 ## License
 

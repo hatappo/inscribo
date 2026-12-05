@@ -22,10 +22,10 @@ npm run build
 - `npm run dev`：WXT 开发模式。
 - `npm run check`：代码检查、类型检查、单元测试和生产构建。
 - `npm run test:browser`：在隔离的 Chromium 配置文件中运行测试。
-- `npm run zip`：生成 `extension/.output/inscribo-0.2.0-chrome.zip`。
+- `npm run zip`：生成 `extension/.output/inscribo-0.2.1-chrome.zip`。
 - `node scripts/capture-tutorial.mjs`：构建后使用临时Chromium数据重新生成裁剪后的教程截图。
 
-当前版本为 `0.2.0`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
+当前版本为 `0.2.1`。构建或生成 ZIP 不会自动发布版本或上架 Chrome 应用商店。
 
 浏览器测试按功能分组，最多同时运行四个隔离的 Chromium 实例。标志文字的变化顺序使用虚拟时钟验证，动画视觉检查仍使用真实时间。CI 在拉取请求和推送到 main 时运行，自动取消被新提交取代的执行，也支持手动运行。版本标签仅运行 Release 工作流。
 
@@ -107,7 +107,7 @@ Chrome 不提供书签编辑时间，列表按创建时间排序。在 Chrome �
 - 笔记以纯文本显示在样式隔离的浮层中，但可见笔记仍属于页面 DOM，并不对该页面保密。
 - 不使用分析统计、远程 API、iframe 或第三方服务。
 
-定位支持普通 HTML 正文、空白规范化及不区分大小写的匹配，但没有实现浏览器 Text Fragment 的全部规则。不支持表单、可编辑区域、框架、PDF、canvas 或 Shadow DOM 内的文字。短引用完整保存，长引用使用开头和结尾文字，必要时附加上下文。索引上限为一百万个 UTF-16 单位。更新由事件触发并合并处理，不进行轮询。
+定位支持普通 HTML 正文、空白规范化及不区分大小写的匹配，但没有实现浏览器 Text Fragment 的全部规则。在 Notion 中，也可以选中可编辑正文块中的文字来添加笔记。不支持表单、其他可编辑区域、框架、PDF、canvas 或 Shadow DOM 内的文字。短引用完整保存，长引用使用开头和结尾文字，必要时附加上下文。索引上限为一百万个 UTF-16 单位。更新由事件触发并合并处理，不进行轮询。
 
 ## 许可
 

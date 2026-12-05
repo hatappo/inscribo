@@ -22,10 +22,10 @@ En `chrome://extensions`, activa el modo de desarrollador, elige Cargar descompr
 - `npm run dev`: modo de desarrollo de WXT.
 - `npm run check`: linter, comprobación de tipos, pruebas unitarias y compilación de producción.
 - `npm run test:browser`: pruebas con perfiles aislados de Chromium.
-- `npm run zip`: genera `extension/.output/inscribo-0.2.0-chrome.zip`.
+- `npm run zip`: genera `extension/.output/inscribo-0.2.1-chrome.zip`.
 - `node scripts/capture-tutorial.mjs`: después de compilar, regenera las capturas recortadas con datos desechables de Chromium.
 
-La versión actual es `0.2.0`. Compilar o generar un ZIP no publica una versión ni una ficha en Chrome Web Store.
+La versión actual es `0.2.1`. Compilar o generar un ZIP no publica una versión ni una ficha en Chrome Web Store.
 
 Las pruebas de navegador se agrupan por función y usan como máximo cuatro instancias aisladas de Chromium a la vez. La secuencia del logotipo usa un reloj virtual; las comprobaciones visuales de animación conservan el tiempo real. CI se ejecuta en solicitudes de incorporación y envíos a main, cancela ejecuciones obsoletas y permite ejecución manual. Las etiquetas de versión ejecutan solo el flujo Release.
 
@@ -107,7 +107,7 @@ Para migrar desde la extensión original, usa primero su versión con almacenami
 - Las notas son texto plano en una capa con estilos aislados. Las notas visibles forman parte del DOM y no son secretas para la página.
 - No se usan analíticas, API remotas, iframes ni servicios de terceros.
 
-El anclaje admite texto HTML normal, espacios normalizados y coincidencias sin distinguir mayúsculas; no implementa todas las reglas Text Fragment del navegador. No admite formularios, regiones editables, marcos, PDF, canvas ni texto en Shadow DOM. Las citas cortas se conservan completas; las largas usan términos iniciales/finales y contexto cuando hace falta. El índice se limita a un millón de unidades UTF-16. Las actualizaciones responden a eventos y se agrupan, sin sondeo periódico.
+El anclaje admite texto HTML normal, espacios normalizados y coincidencias sin distinguir mayúsculas; no implementa todas las reglas Text Fragment del navegador. En Notion también puedes seleccionar texto en los bloques editables de la página. No admite formularios, otras regiones editables, marcos, PDF, canvas ni texto en Shadow DOM. Las citas cortas se conservan completas; las largas usan términos iniciales/finales y contexto cuando hace falta. El índice se limita a un millón de unidades UTF-16. Las actualizaciones responden a eventos y se agrupan, sin sondeo periódico.
 
 ## Licencia
 

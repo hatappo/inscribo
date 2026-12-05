@@ -1,21 +1,29 @@
 import { createAnchor, findMatches, parseAnchor } from './anchor';
-const EXCLUDED = 'script,style,noscript,template,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-inscribo-comments],svg,canvas,iframe';
+const EXCLUDED = 'script,style,noscript,template,input,textarea,select,[data-inscribo-comments],svg,canvas,iframe';
+const EDITABLE = '[contenteditable]:not([contenteditable="false" i])';
+const NOTION_BLOCK_TEXT = ':is(.notion-page-content, .notion-selectable[data-block-id]) [data-content-editable-leaf="true"]';
 const BLOCK = /^(ADDRESS|ARTICLE|ASIDE|BLOCKQUOTE|BR|DD|DIV|DL|DT|FIELDSET|FIGCAPTION|FIGURE|FOOTER|FORM|H[1-6]|HEADER|HR|LI|MAIN|NAV|OL|P|PRE|SECTION|TABLE|TD|TH|TR|UL)$/;
 type Point = { node: Text; offset: number };
 export type TextIndex = { text: string; starts: Point[]; ends: Point[] };
 /** Build only when needed. The bound prevents a pathological page from monopolizing the UI. */
 export function indexDocument(): TextIndex {
   const starts: Point[] = [], ends: Point[] = [], chunks: string[] = [];
+  const notion = /(^|\.)notion\.(so|site|com)$/i.test(location.hostname);
+  const excluded = notion ? EXCLUDED : EXCLUDED + ',' + EDITABLE;
   const visible = new Map<Element, boolean>();
   const isVisible = (element: Element): boolean => {
     const cached = visible.get(element); if (cached !== undefined) return cached;
     const style = getComputedStyle(element);
-    const result = !element.matches(EXCLUDED) && !element.hasAttribute('hidden') && style.display !== 'none' && style.visibility !== 'hidden' && (!element.parentElement || isVisible(element.parentElement));
+    const result = !element.matches(excluded) && !element.hasAttribute('hidden') && style.display !== 'none' && style.visibility !== 'hidden' && (!element.parentElement || isVisible(element.parentElement));
     visible.set(element, result); return result;
   };
+  // A Notion editor can wrap several blocks. Check the text's own block so that
+  // adjacent search boxes and comment drafts never supply quote or context text.
+  const isPageText = (element: Element) => isVisible(element) && (!notion || !element.closest(EDITABLE) ||
+    (element.closest(NOTION_BLOCK_TEXT) !== null && !element.closest('form,[role="searchbox"],[role="combobox"]')));
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode(node) {
-    if (node instanceof Element) return node.tagName === 'BR' && isVisible(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
-    return node.parentElement && isVisible(node.parentElement) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    if (node instanceof Element) return node.tagName === 'BR' && isPageText(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+    return node.parentElement && isPageText(node.parentElement) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
   } });
   let node: Node | null, previousBlock: Element | null = null, last = '', lineBreak = false;
   while ((node = walker.nextNode())) {
